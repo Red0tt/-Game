@@ -98,4 +98,19 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Level/try/FanhuaMechanismLab.unity
     guid: 7b98d640cb9e545bdb11d8d679bc399e
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning01.unity
+    guid: 68d9dcf7256d84260b3e8363a6556a4d
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning02.unity
+    guid: e3d6ec86156c540f891eda4c9e40e6f9
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning03.unity
+    guid: d021cebb47e364bf68d6ed90d39dd10e
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning04.unity
+    guid: f6febf472c4e8422d8e06f0f3ffb935d
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning05.unity
+    guid: 5a04e6ab2af5a46cba46d9bdd8b780c2
   m_configObjects: {}

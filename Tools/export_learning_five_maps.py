@@ -1,0 +1,54 @@
+"""Export coordinate review maps from the five saved Unity scenes (stdlib only)."""
+from pathlib import Path
+import re
+from html import escape
+
+ROOT = Path(__file__).resolve().parents[1]
+NAMES = ['换一个方向', '纸能碰到远处', '路由自己铺', '绕过纸背', '看得见的深处']
+
+def objects(path):
+    names, transforms = {}, {}
+    for part in re.split(r'^--- ', path.read_text(), flags=re.M)[1:]:
+        head, _, body = part.partition('\n')
+        if head.startswith('!u!1 '):
+            ident = int(re.search(r'&(\d+)', head)[1])
+            name = re.search(r'^  m_Name: (.*)$', body, re.M)
+            if name: names[ident] = name[1]
+        elif head.startswith('!u!4 '):
+            go = re.search(r'm_GameObject: \{fileID: (\d+)\}', body)
+            pos = re.search(r'm_LocalPosition: \{x: ([^,]+), y: ([^,]+), z: ([^}]+)\}', body)
+            scale = re.search(r'm_LocalScale: \{x: ([^,]+), y: ([^,]+), z: ([^}]+)\}', body)
+            if go and pos and scale: transforms[int(go[1])] = (tuple(map(float, pos.groups())), tuple(map(float, scale.groups())))
+    return [(names[k], *value) for k, value in transforms.items() if k in names]
+
+svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="3040" viewBox="0 0 1100 3040">', '<rect width="1100" height="3040" fill="#f2efe5"/>', '<g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#302f3a">', '<text x="40" y="45" font-size="28">翻花 · 前五关施工坐标图</text>', '<text x="40" y="76" font-size="16">从已保存场景自动提取初态；X向右，Z向上。黄纸与形变结果在Play时生成。</text>']
+for stage in range(1,6):
+    y=100+(stage-1)*580;cell=27
+    svg += [f'<g transform="translate(40,{y})"><rect width="1020" height="560" rx="12" fill="white"/><text x="20" y="35" font-size="22">{stage:02} · {NAMES[stage-1]}</text>']
+    def rect(x,z,sx,sz,color,label=''):
+        px=60+(x-sx/2+5.5)*cell;pz=70+(12.5-z-sz/2)*cell
+        out=f'<rect x="{px:g}" y="{pz:g}" width="{sx*cell:g}" height="{sz*cell:g}" fill="{color}" stroke="white" stroke-width=".6"/>'
+        if label: out+=f'<text x="{px+sx*cell/2:g}" y="{pz+sz*cell/2+5:g}" text-anchor="middle" font-size="14" fill="#242531">{label}</text>'
+        return out
+    objs=objects(ROOT/f'Assets/Level/Learning15/Learning{stage:02}.unity')
+    for name,p,s in objs:
+        if name.startswith('Floor '):svg.append(rect(p[0],p[2],s[0],s[2],'#e8e1cb'))
+    for name,p,s in objs:
+        if name in ('Player','Main Camera','Daylight') or name.startswith('Learning ') or name.startswith('Floor '):continue
+        if name.startswith('Exit'):continue
+        if name.startswith('Physical paper shutter'):
+            # The shutter extends beyond the pictured room; clip its visible extent.
+            svg.append(rect(p[0],5,1,14,'#a198b0','D'));continue
+        if name=='Contact to shutter link':continue
+        color='#568db8' if name=='Blue interior' else '#e5bb48' if name=='Recessed yellow contact' else '#a198b0'
+        svg.append(rect(p[0],p[2],s[0],s[2],color,'B' if name=='Recessed yellow contact' else ''))
+    if stage in (2,3,4):svg.append(rect(.5,4.5,2,2,'#c3aac9','H'))
+    for name,p,s in objs:
+        if name=='Player':svg.append(rect(p[0],p[2],.72,.72,'#8b7298','S'))
+        if name.startswith('Exit'):svg.append(rect(p[0],p[2],.72,.72,'#63a47d','E'))
+    for x in range(-5,15):svg.append(f'<text x="{60+(x+5.5)*cell}" y="62" text-anchor="middle" font-size="11">{x}</text>')
+    for z in range(-3,13):svg.append(f'<text x="40" y="{70+(12.5-z)*cell+4}" text-anchor="end" font-size="11">{z}</text>')
+    svg += ['<text x="660" y="100" font-size="17">S 起点　E 出口　H 翻花基部</text>','<text x="660" y="133" font-size="16">米色：2.5D地板，2D中是背景</text>','<text x="660" y="163" font-size="16">灰紫：两视角实体轮廓</text>','<text x="660" y="193" font-size="16">蓝色：可进入蓝块初态</text>','<text x="660" y="223" font-size="16">B：接触按钮　D：实体门</text>','<text x="660" y="270" font-size="15">空白没有2.5D支撑；不是可走地板。</text>','<text x="660" y="300" font-size="15">图中无解法箭头，适合对照试玩记录。</text>','</g>']
+svg+=['</g></svg>']
+output=ROOT/'Design/Learning15/FirstFive-Maps.svg';output.write_text('\n'.join(svg))
+print(output)

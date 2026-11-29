@@ -40,6 +40,8 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
 
     private void Start()
     {
+        // Learning rooms use one green exit; hide the legacy sandbox return marker.
+        if(GetComponent<LearningFiveNavigation>()!=null)return;
         marker=new GameObject("Unit02 · safe return shore"); marker.transform.SetParent(transform.parent,false);
         markerMaterial=new Material(Shader.Find("Standard")); markerMaterial.color=new Color(.15f,.75f,.5f);
         var center=new Vector3(returnShore.x,.025f,returnShore.y+.5f);
@@ -284,7 +286,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             if(!fire.Cooled && body.Intersects(new Bounds(new Vector3(fire.Cell.x,fire.Cell.y,0),new Vector3(.98f,.98f,1)))) return true;
         return false;
     }
-    internal void RejectReturn(bool occupied) => Notify(occupied?"这里会与蓝块或墙重叠，请游到岸边再切换":"这里没有地板，请先游到绿色岸边标记");
+    internal void RejectReturn(bool occupied) => Notify(occupied?"这里会与蓝块或墙重叠，请游到岸边再切换":"这里没有地板，请先回到有地板的岸边");
     private void Notify(string text) { message=text; hintUntil=Time.unscaledTime+3; }
     internal bool TryMapBlocksToGrid(PrototypeFallingBlock[] sceneBlocks,PrototypeFanhua[] activeFlowers,
         LayerMask solids,RectInt grid,Vector2Int playerCell)
@@ -314,6 +316,11 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             hintFont=PrototypePlayer.CreateChineseHudFont(16);
             hintStyle=new GUIStyle(GUI.skin.label){font=hintFont,fontSize=16,alignment=TextAnchor.MiddleCenter};
             hintStyle.normal.textColor=PrototypePlayer.HudInk;
+        }
+        if(GetComponent<LearningFiveNavigation>()!=null)
+        {
+            if(Time.unscaledTime<hintUntil)GUI.Label(new Rect(0,100,Screen.width,26),message,hintStyle);
+            return;
         }
         string hint=gameObject.scene.name=="GrayFallPlaytest" ? "灰块实验 · 右Shift放水/暂停 · WASD移动 · Space跳跃 · Z撤回 · R重置" : platformMode?"第二单元 · W/S在蓝色翻花内钻行 · Space跃出 · 绿色岸边可切回2.5D":"第二单元 · 先背身拉翻花 / Q换色，再切入2D放水 · 蓝格整格下落、不流动";
         if(gameObject.scene.name=="FanhuaMechanismLab")hint="专项测试：先在3D造形，再切2D测试钻入蓝色纸体；底部按钮切换组合";
