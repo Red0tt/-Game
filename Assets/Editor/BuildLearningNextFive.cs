@@ -45,9 +45,10 @@ public static class BuildLearningNextFive
         void Floor(int x0,int x1,int z0,int z1){for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)floors.Add(new Vector2Int(x,z));}
         void Solid(int x0,int x1,int z0,int z1,string name="Stone bank")
         {
-            // Head clearance fits the actor around a diagonal seam,
-            // while the full two-colour paper section is still stopped by the comb.
-            bool upper=name.ToLowerInvariant().Contains("upper comb");float cut=upper?.75f:0;
+            // Room 06 keeps pillar faces on half-integer grid boundaries.
+            // Its longer middle span provides head clearance without a fractional cut.
+            // Other rooms retain their existing authored clearance.
+            bool upper=name.ToLowerInvariant().Contains("upper comb");float cut=upper&&stage!=6?.75f:0;
             solids.Add(Cube(name,new Vector3((x0+x1)*.5f,.5f,(z0+z1)*.5f+cut*.5f),new Vector3(x1-x0+1,1,z1-z0+1-cut),stone).GetComponent<BoxCollider>());
         }
         var spawn=new Vector2Int(2,4);var exit=new Vector2Int(6,7);var anchor=new Vector2Int(0,4);int palette=0;bool flower=true;Vector2Int? preparedEnd=null;

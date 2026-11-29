@@ -11,3 +11,8 @@
 验收说明：NEXT_FIVE_ACCEPTANCE.md；新初态施工图：NextFive-Maps.svg；数据与构形搜索：Revision2/ShapeChallenges.json、Revision2/ConstructionSearch.json；旧交接稿：Revision2/PREVIOUS_ACCEPTANCE.md。
 
 最终回归：前5关 `LEARNING_FIVE_PASSED`，机制实验室 `FANHUA_MECHANISM_LAB_PASSED`。日志分别为 ValidationLogs/LearningRevision2-FirstFive.log、ValidationLogs/LearningRevision2-Mechanisms.log。新关通关日志为 ValidationLogs/LearningRevision2-PlayMode.log。操作计数只存在于策划与验证输出，运行时出口没有读取它。
+
+
+## 第六关柱体对齐修复
+
+首根上挡柱取消0.75格裁切，恢复整格边界；下挡柱由X=5移至X=6，延长柱底低位纸路。参考解仍为7次机制操作，构形用量8/10。修复版6—10实机验证、受阻不越格、无纸体直达出口检查、撤回和重开全部通过（ValidationLogs/Learning06-GridAlignment.log）。

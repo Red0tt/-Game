@@ -5,7 +5,7 @@
     {
       "stage": 6,
       "relaxed_minimum": 6,
-      "states": 20,
+      "states": 51,
       "necessary_target": "paper reaches far side of final comb",
       "path": [
         "pull continuously to station 2",

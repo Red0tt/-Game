@@ -89,8 +89,13 @@ public static class ValidateLearningNextFive
     static void Shortcuts(int stage)
     {
         // A supported setup position is not an airborne launch pad in platform mode.
-        Move(stage==10?8:6,stage==10?4:6);Switch();Hold(Vector2.up,40);Wait(80);
+        Move(stage==10?8:6,stage==10||stage==6?4:6);Switch();Hold(Vector2.up,40);Wait(80);
         Check(!(bool)Get("levelComplete"),"unbuilt map cannot be cleared by switching/falling");Reset();
+        if(stage==6)
+        {
+            Move(6,6);Walk(0,1);Wait(60);
+            Check(!(bool)Get("levelComplete"),"unsupported step cannot bypass paper to exit");Reset();
+        }
         if(stage==10)
         {
             // Attack the exit from the best existing solid ledge, without any paper.
@@ -109,6 +114,20 @@ public static class ValidateLearningNextFive
     static void Challenge(int stage)
     {
         if(mirror){Palette(1);Check(PaperGet("PaletteHint").ToString().StartsWith("B"),"leftward blue/yellow chosen before expansion");}
+        if(stage==6)
+        {
+            var pillar=GameObject.Find("Upper comb").GetComponent<BoxCollider>();
+            Check(Mathf.Abs(pillar.bounds.min.z-4.5f)<.001f,"first pillar aligned to grid edge");
+            Walk(1,0);ExpectEnd(2);
+            Walk(1,0);ExpectEnd(2); // A blocked pull must not move the actor or paper into the pillar.
+            Check(Vector2Int.RoundToInt(new Vector2(grid.position.x,grid.position.z))==new Vector2Int(3,4),"blocked pull stays on its grid cell");
+            Move(2,6);Walk(0,-1);Move(3,4);Walk(1,0,3);ExpectEnd(5);
+            Move(5,5);Check(!(bool)PaperCall("TryShiftStrip",new Vector2Int(5,5),Vector2Int.up,(LayerMask)1,player.GetComponent<Collider>(),false),"straightening without bracing still blocked");
+            Move(4,2);EditStrip(-1);Move(5,5);EditStrip(1);
+            Move(6,4);Walk(1,0);ExpectEnd(6);Move(7,4);EditStrip(1);
+            Move(-1,5);Switch();Wait(15);Travel(0);SwimTo(new Vector2(1,4.65f));SwimTo(new Vector2(2,4));SwimTo(new Vector2(3,4));SwimTo(new Vector2(4,4));SwimTo(new Vector2(5,5));SwimTo(new Vector2(6,6));SwimTo(new Vector2(6,7));
+            return;
+        }
         Walk(1,0);ExpectEnd(2);
         Check(!(bool)PaperCall("CanSetEnd",World(new Vector2Int(5,4)),(LayerMask)1,player.GetComponent<Collider>()),"straight pull blocked by first comb");
         Move(2,6);Walk(0,-1);Check((int)((IDictionary)PaperCall("Capture").GetType().GetField("Offsets").GetValue(PaperCall("Capture")))[X(2)]==-1,"pushing from bonded blue side reshapes the pair");Move(3,4);Walk(1,0,2);ExpectEnd(4);
