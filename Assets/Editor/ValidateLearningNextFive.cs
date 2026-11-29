@@ -82,7 +82,7 @@ public static class ValidateLearningNextFive
         var args=new object[]{at,step,(LayerMask)1,player.GetComponent<Collider>(),false};
         Check((bool)PaperCall("TryShiftStrip",args),"E edit available: "+PaperGet("LastEditFailure"));
         var before=Call("CaptureState");args[4]=true;Check((bool)PaperCall("TryShiftStrip",args),"E edit applies");
-        var history=Get("history");history.GetType().GetMethod("Push").Invoke(history,new[]{before});grid.position=new Vector3(next.x,.7f,next.y);Call("EndAction");Call("RefreshGates");Physics.SyncTransforms();
+        var history=Get("history");history.GetType().GetMethod("Push").Invoke(history,new[]{before});if((bool)PaperGet("LastEditMovesActor"))grid.position=new Vector3(next.x,.7f,next.y);Call("EndAction");Call("RefreshGates");Physics.SyncTransforms();
     }
     static void ExpectEnd(int x){Check((Vector2Int)PaperGet("EndCell")==World(new Vector2Int(x,4)),"paper endpoint "+x);}
     static void Reset(){Set("resetRequested",true);Tick();}
@@ -122,8 +122,22 @@ public static class ValidateLearningNextFive
             Walk(1,0);ExpectEnd(2); // A blocked pull must not move the actor or paper into the pillar.
             Check(Vector2Int.RoundToInt(new Vector2(grid.position.x,grid.position.z))==new Vector2Int(3,4),"blocked pull stays on its grid cell");
             Move(2,6);Walk(0,-1);Move(3,4);Walk(1,0,3);ExpectEnd(5);
-            Move(5,5);Check(!(bool)PaperCall("TryShiftStrip",new Vector2Int(5,5),Vector2Int.up,(LayerMask)1,player.GetComponent<Collider>(),false),"straightening without bracing still blocked");
-            Move(4,2);EditStrip(-1);Move(5,5);EditStrip(1);
+            Move(5,5);Check((bool)PaperCall("TryShiftStrip",new Vector2Int(5,5),Vector2Int.up,(LayerMask)1,player.GetComponent<Collider>(),false),"tip can straighten without moving the earlier run");
+            // The proposed blue corner reaches this point, outside the old .44
+            // cell-centre overlap box. It must reject both preview and apply.
+            var corner=GameObject.CreatePrimitive(PrimitiveType.Cube);corner.name="Sloping corner regression obstacle";
+            corner.transform.position=new Vector3(5.48f,.5f,5.4f);corner.transform.localScale=new Vector3(.02f,1,.02f);Physics.SyncTransforms();
+            var beforeCorner=PaperCall("Capture");
+            Check(!(bool)PaperCall("TryShiftStrip",new Vector2Int(5,5),Vector2Int.up,(LayerMask)1,player.GetComponent<Collider>(),false),"continuous corner blocks preview");
+            Check(!(bool)PaperCall("TryShiftStrip",new Vector2Int(5,5),Vector2Int.up,(LayerMask)1,player.GetComponent<Collider>(),true),"continuous corner blocks apply");
+            var beforeOffsets=(IDictionary)beforeCorner.GetType().GetField("Offsets").GetValue(beforeCorner);
+            var afterCorner=PaperCall("Capture");var afterOffsets=(IDictionary)afterCorner.GetType().GetField("Offsets").GetValue(afterCorner);
+            foreach(DictionaryEntry pair in beforeOffsets)Check(Equals(pair.Value,afterOffsets[pair.Key]),"rejected edit leaves section "+pair.Key+" unchanged");
+            UnityEngine.Object.DestroyImmediate(corner);Physics.SyncTransforms();
+            Move(5,2);Walk(0,1);
+            var pushed=PaperCall("Capture");var pushedOffsets=(IDictionary)pushed.GetType().GetField("Offsets").GetValue(pushed);
+            Check((int)pushedOffsets[5]==0,"actual upward push from below lifts the tip locally");
+            Check(grid.position.z==2,"actor stays clear of the sloping lower edge");
             Move(6,4);Walk(1,0);ExpectEnd(6);Move(7,4);EditStrip(1);
             Move(-1,5);Switch();Wait(15);Travel(0);SwimTo(new Vector2(1,4.65f));SwimTo(new Vector2(2,4));SwimTo(new Vector2(3,4));SwimTo(new Vector2(4,4));SwimTo(new Vector2(5,5));SwimTo(new Vector2(6,6));SwimTo(new Vector2(6,7));
             return;
@@ -133,15 +147,15 @@ public static class ValidateLearningNextFive
         Move(2,6);Walk(0,-1);Check((int)((IDictionary)PaperCall("Capture").GetType().GetField("Offsets").GetValue(PaperCall("Capture")))[X(2)]==-1,"pushing from bonded blue side reshapes the pair");Move(3,4);Walk(1,0,2);ExpectEnd(4);
         Check(!(bool)PaperCall("CanSetEnd",World(new Vector2Int(5,4)),(LayerMask)1,player.GetComponent<Collider>()),"downward tip cannot cross lower comb");
         Move(4,5);
-        Check(!(bool)PaperCall("TryShiftStrip",World(new Vector2Int(4,5)),Vector2Int.up,(LayerMask)1,player.GetComponent<Collider>(),false),"lifting the tail without bracing would collide with the first comb");
-        Move(3,2);EditStrip(-1);Move(4,5);EditStrip(1);
+        Check((bool)PaperCall("TryShiftStrip",World(new Vector2Int(4,5)),Vector2Int.up,(LayerMask)1,player.GetComponent<Collider>(),false),"local tail lift leaves the first bend in place");
+        EditStrip(1);
         if(stage==10)
         {
-            Move(5,4);Walk(1,0,2);ExpectEnd(6);
+            Move(5,4);Walk(1,0,3);ExpectEnd(7);
             Check(!(bool)PaperCall("CanSetEnd",World(new Vector2Int(8,4)),(LayerMask)1,player.GetComponent<Collider>()),"third comb blocks skipping final bend");
-            Move(7,4);EditStrip(-1);Move(7,4);Walk(1,0,2);ExpectEnd(8);
+            Move(8,4);EditStrip(-1);Move(8,4);Walk(1,0);ExpectEnd(8);
             Check((int)PaperGet("Extension")==10,"three-turn construction uses ten-cell budget");
-            Move(-1,5);Switch();Wait(15);Travel(0);SwimTo(new Vector2(2,4));SwimTo(new Vector2(3,4));SwimTo(new Vector2(4,4.65f));SwimTo(new Vector2(5,4.5f));SwimTo(new Vector2(6,4));SwimTo(new Vector2(7,4));SwimTo(new Vector2(8.35f,4.4f));Hold(new Vector2(1,1),35);
+            Move(-1,5);Switch();Wait(15);Travel(0);SwimTo(new Vector2(2,4));SwimTo(new Vector2(3,4));SwimTo(new Vector2(4,4.65f));SwimTo(new Vector2(5,5));SwimTo(new Vector2(6,4.65f));SwimTo(new Vector2(7,4));SwimTo(new Vector2(8.35f,4.4f));Hold(new Vector2(1,1),35);
         }
         else
         {
@@ -156,7 +170,7 @@ public static class ValidateLearningNextFive
             int stage=SessionState.GetInt("LearningNextTest",6);if(SceneManager.GetActiveScene().name!=$"Learning{stage:00}"){EditorApplication.delayCall+=Test;return;}
             mirror=stage==8;player=UnityEngine.Object.FindObjectOfType<PrototypePlayer>();player.enabled=false;if(Get("platformBody")==null)Call("Start");body=(Rigidbody2D)Get("platformBody");grid=player.GetComponent<Rigidbody>();Physics2D.simulationMode=SimulationMode2D.Script;Physics.SyncTransforms();
             Check(!(bool)Get("requireAllGatesAtExit")&&Get("exitGate")==null,"arrival-only exit "+stage);Check(((Array)Get("flowers")).Length>0,"flower is present "+stage);Check(((PrototypeFallingBlock[])Get("fallingBlocks")).Length==0,"no standalone blue props "+stage);
-            if(stage==6||stage==8||stage==10){Shortcuts(stage);Challenge(stage);Debug.Log("LEARNING_R2_REFERENCE_MECHANISM_RUNS "+stage+" "+(stage==6?7:8));}
+            if(stage==6||stage==8||stage==10){Shortcuts(stage);Challenge(stage);Debug.Log("LEARNING_R2_REFERENCE_MECHANISM_RUNS "+stage+" "+(stage==6?6:7));}
             if(stage==7)
             {
                 Move(2,1);Move(3,1);Walk(0,1);Check((Vector2Int)PaperGet("EndCell")==new Vector2Int(3,3),"first curtain reshaped");

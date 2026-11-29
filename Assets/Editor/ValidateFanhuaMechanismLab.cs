@@ -164,8 +164,15 @@ public static class ValidateFanhuaMechanismLab
         CheckSharedSeam();p.GetComponent<Rigidbody>().position=new Vector3(0,.7f,10);Physics.SyncTransforms();Walk(Vector3.back);
         if(p.GetComponent<Rigidbody>().position.z!=9)throw new Exception("cannot push the visible middle of the blue slope");
         CheckSharedSeam();BuildLongRamp();Mode(PlayerMode.Platform);Tick();Mode(PlayerMode.Grid);
-        CheckSharedSeam();p.GetComponent<Rigidbody>().position=new Vector3(3,.7f,11);Physics.SyncTransforms();Walk(Vector3.back);
-        if(p.GetComponent<Rigidbody>().position.z!=10)throw new Exception("long ramp blue cannot be pushed downward");
+        CheckSharedSeam();p.GetComponent<Rigidbody>().position=new Vector3(3,.7f,11);Physics.SyncTransforms();
+        var rampBefore=ft.GetMethod("Capture").Invoke(flower,null);
+        int oldTip=(int)((IDictionary)rampBefore.GetType().GetField("Offsets").GetValue(rampBefore))[3];
+        Walk(Vector3.back);
+        var rampAfter=ft.GetMethod("Capture").Invoke(flower,null);
+        int newTip=(int)((IDictionary)rampAfter.GetType().GetField("Offsets").GetValue(rampAfter))[3];
+        if(newTip!=oldTip-1)throw new Exception("long ramp blue cannot be pushed downward");
+        float expectedZ=(bool)ft.GetProperty("LastEditMovesActor").GetValue(flower)?10:11;
+        if(p.GetComponent<Rigidbody>().position.z!=expectedZ || (bool)ft.GetMethod("OverlapsPaper").Invoke(flower,new object[]{new Vector2Int(3,(int)expectedZ)}))throw new Exception("long ramp push overlaps actor");
         CheckSharedSeam();
         p.GetComponent<Rigidbody>().position=new Vector3(4,.7f,9);Physics.SyncTransforms();Walk(Vector3.left);
         if((Vector2Int)ft.GetProperty("EndCell").GetValue(flower)!=new Vector2Int(2,5))throw new Exception("long ramp blue cannot compress from right");

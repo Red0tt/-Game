@@ -19,23 +19,13 @@ def search(room):
         for x in range(r['x0'],r['x1']+1):
             for z in range(r['z0'],r['z1']+1): solids.add((1-x if mirror else x,z))
     maximum=9 if room['stage']==10 else 6
-    final_comb=7 if room['stage']==10 else 6
+    final_comb=8 if room['stage']==10 else 6
     def valid(p):
         if len(p)<2 or p[0]!=0 or p[1]!=0:return False
         if len(p)-2+sum(abs(a-b) for a,b in zip(p,p[1:]))>10:return False
         return all(-4<=4+h<18 and (x,4+h) not in solids and (x,5+h) not in solids for x,h in enumerate(p))
     def bend(p,i,d):
         q=list(p);old=q[i];q[i]+=d
-        if abs(q[i])<abs(old):
-            pending=[i];seen={i}
-            while pending:
-                at=pending.pop()
-                for j in (at-1,at+1):
-                    if j<0 or j>=len(q) or j in seen:continue
-                    seen.add(j)
-                    if q[j]!=old:continue
-                    if j<2:return None
-                    q[j]=q[i];pending.append(j)
         pending=[i]
         while pending:
             at=pending.pop()

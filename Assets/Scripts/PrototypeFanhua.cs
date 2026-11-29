@@ -113,6 +113,7 @@ internal sealed class PrototypeFanhua
     public Vector2Int AnchorCell => anchor;
     public Vector2Int EndCell => end;
     public string LastEditFailure {get;private set;}
+    public bool LastEditMovesActor {get;private set;}=true;
     public int Extension => LengthFor(end);
     private int LengthFor(Vector2Int target)
     {
@@ -165,17 +166,17 @@ internal sealed class PrototypeFanhua
         if (end != anchor && (end.x == anchor.x) != (target.x == anchor.x))
             return false;
 
-        foreach (Vector2Int cell in Footprint(target,true))
-        {
-            if (!grid.Contains(cell))
-                return false;
-            foreach (Collider obstacle in Physics.OverlapBox(World(cell), Vector3.one * 0.44f,
-                Quaternion.identity, solids, QueryTriggerInteraction.Ignore))
-                if (obstacle != pullingPlayer && !(obstacle is BoxCollider wall && walls.Contains(wall)) &&
-                    !blue.Exists(block => block.gameObject == obstacle.gameObject))
-                    return false;
-        }
-        return true;
+        // Preview the same profile that SetEnd will build, then test its full
+        // continuous ribbon rather than just the integer cell centres.
+        var savedEnd=end;var savedOffsets=new Dictionary<int,int>(offsets);
+        var area=Area(target);bool horizontal=Axis==0?target.y==anchor.y:Axis==1;
+        int min=horizontal?area.xMin:area.yMin,max=horizontal?area.xMax:area.yMax;
+        var proposed=new Dictionary<int,int>();
+        for(int i=min;i<max;i++)proposed[i]=ExtensionOffset(i);
+        end=target;offsets.Clear();foreach(var pair in proposed)offsets.Add(pair.Key,pair.Value);
+        bool valid=PaperClearsSolids(solids,pullingPlayer,false);
+        end=savedEnd;offsets.Clear();foreach(var pair in savedOffsets)offsets.Add(pair.Key,pair.Value);
+        return valid;
     }
 
     public int DistanceTo(Vector2Int cell)
@@ -187,6 +188,7 @@ internal sealed class PrototypeFanhua
 
     public bool TryPush(Vector2Int player,Vector2Int step,LayerMask solids,Collider actor,bool apply)
     {
+        LastEditMovesActor=true;
         if(platformMode)return false;
         if(TryBendDetachedBlue(player,step,solids,actor,apply,out bool blueContact))return true;
         if(blueContact)return false;
@@ -231,6 +233,7 @@ internal sealed class PrototypeFanhua
                 if((Axis==1?cell.x==player.x+step.x:cell.y==player.y+step.y)&&ColorAt(cell)==TileColor.Blue){chosen=cell;nearest=1;break;}
         }
         if(nearest>1)return false;
+        bool pushing=Contains(player+step,end)||TouchesBondedBlue(player+step);
         var original=originalCells[chosen];int station=Axis==1?original.x:original.y;
         // The original two-cell base is permanently anchored.
         if(IsBaseStation(station))return false;
@@ -241,26 +244,22 @@ internal sealed class PrototypeFanhua
         var previousOffsets=new Dictionary<int,int>(offsets);
         offsets[station]=next;
         bool valid=true;
-        if(Mathf.Abs(next)<Mathf.Abs(old))
+        // Edit the contacted section. Propagation only moves neighbours when the
+        // one-cell slope limit requires it; straightening a tip must not drag an
+        // entire equal-height run back into an earlier pillar.
+        valid=valid&&PropagateOffsets(station,min,max)&&LengthFor(end)<=10;
+        bool moveActor=true;
+        if(valid&&!ValidateEdit(player+step,solids,actor,bondedBlue))
         {
-            var crest=new Queue<int>();crest.Enqueue(station);var visited=new HashSet<int>{station};
-            while(crest.Count>0&&valid)
-            {
-                int current=crest.Dequeue();
-                foreach(int neighbour in new[]{current-1,current+1})
-                {
-                    if(neighbour<min||neighbour>=max||!visited.Add(neighbour))continue;
-                    int value=OffsetAt(neighbour);if(value!=old)continue;
-                    if(IsBaseStation(neighbour)){valid=false;break;}offsets[neighbour]=next;crest.Enqueue(neighbour);
-                }
-            }
+            // A sloping lower edge can still occupy the next actor cell after
+            // being pushed away. Move the paper without stepping into that edge.
+            moveActor=false;valid=pushing&&ValidateEdit(player,solids,actor,bondedBlue);
         }
-        valid=valid&&PropagateOffsets(station,min,max)&&LengthFor(end)<=10&&ValidateEdit(player+step,solids,actor,bondedBlue);
         var proposedOffsets=new Dictionary<int,int>(offsets);
         offsets.Clear();foreach(var item in previousOffsets)offsets.Add(item.Key,item.Value);
         if(!valid||!apply)return valid;
         var before=Capture();offsets.Clear();foreach(var item in proposedOffsets)offsets.Add(item.Key,item.Value);
-        RebuildKeepingMaterials(before);
+        RebuildKeepingMaterials(before);LastEditMovesActor=moveActor;LastEditFailure=null;
         return true;
     }
 
@@ -283,9 +282,12 @@ internal sealed class PrototypeFanhua
     public bool OverlapsPaper(Vector2Int actorCell) => OverlapsPaperShape(actorCell,false);
     private bool OverlapsPaperShape(Vector2Int actorCell,bool previewBondedBlue)
     {
+        return PaperShapeHits(new Bounds(new Vector3(actorCell.x,actorCell.y,0),new Vector3(.62f,.62f,1)),previewBondedBlue);
+    }
+    private bool PaperShapeHits(Bounds bounds,bool previewBondedBlue)
+    {
         var cells=new List<Vector2Int>(Footprint(end,true,previewBondedBlue));
         var area=Area(end);int min=Axis==1?area.xMin:area.yMin,max=Axis==1?area.xMax:area.yMax;
-        var bounds=new Bounds(new Vector3(actorCell.x,actorCell.y,0),new Vector3(.62f,.62f,1));
         foreach(var cell in cells)
         {
             var original=originalCells[cell];int station=Axis==1?original.x:original.y;
@@ -301,14 +303,26 @@ internal sealed class PrototypeFanhua
     private bool ValidateEdit(Vector2Int nextPlayer,LayerMask solids,Collider actor,bool previewBondedBlue=false)
     {
         if(OverlapsPaperShape(nextPlayer,previewBondedBlue)){LastEditFailure="paper overlaps actor";return false;}
-        foreach(var cell in Footprint(end,true))
-        {
-            if(!grid.Contains(cell)){LastEditFailure="edge "+cell;return false;}
-            foreach(var hit in Physics.OverlapBox(World(cell),Vector3.one*.44f,Quaternion.identity,solids,QueryTriggerInteraction.Ignore))
-                if(hit!=actor&&!(hit is BoxCollider wall&&walls.Contains(wall))&&!blue.Exists(block=>block.gameObject==hit.gameObject)){LastEditFailure=hit.name;return false;}
-        }
+        if(!PaperClearsSolids(solids,actor,previewBondedBlue))return false;
         foreach(var hit in Physics.OverlapBox(World(nextPlayer),Vector3.one*.35f,Quaternion.identity,solids,QueryTriggerInteraction.Ignore))
             if(hit!=actor&&!(hit is BoxCollider wall&&walls.Contains(wall))&&!blue.Exists(block=>block.gameObject==hit.gameObject))return false;
+        return true;
+    }
+
+    private bool PaperClearsSolids(LayerMask solids,Collider actor,bool previewBondedBlue)
+    {
+        foreach(var cell in Footprint(end,true,previewBondedBlue))
+            if(!grid.Contains(cell)){LastEditFailure="edge "+cell;return false;}
+        // Include the sloping seams and both material bands used by the mesh.
+        // A per-cell overlap misses corners when adjacent sections have offsets.
+        foreach(var hit in Physics.OverlapBox(World(anchor),Vector3.one*40f,Quaternion.identity,solids,QueryTriggerInteraction.Ignore))
+        {
+            if(hit==actor || (hit is BoxCollider wall&&walls.Contains(wall)) || blue.Exists(block=>block.gameObject==hit.gameObject))continue;
+            var b=hit.bounds;
+            if(b.max.y<=.01f || b.min.y>=1f)continue;
+            var bounds=new Bounds(new Vector3(b.center.x,b.center.z,0),new Vector3(Mathf.Max(0,b.size.x-.002f),Mathf.Max(0,b.size.z-.002f),1));
+            if(PaperShapeHits(bounds,previewBondedBlue)){LastEditFailure=hit.name;return false;}
+        }
         return true;
     }
 

@@ -688,7 +688,7 @@
 <rect x="360" y="470" width="20" height="20" fill="#e8e1cb" stroke="white" stroke-width=".6"/>
 <rect x="360" y="390" width="20" height="80" fill="#a198b0" stroke="white" stroke-width=".6"/>
 <rect x="200" y="370" width="60" height="20" fill="#a198b0" stroke="white" stroke-width=".6"/>
-<rect x="400" y="90" width="20" height="265" fill="#a198b0" stroke="white" stroke-width=".6"/>
+<rect x="420" y="90" width="20" height="265" fill="#a198b0" stroke="white" stroke-width=".6"/>
 <rect x="320" y="90" width="20" height="265" fill="#a198b0" stroke="white" stroke-width=".6"/>
 <rect x="443" y="353" width="14" height="14" fill="#a198b0" stroke="white" stroke-width=".6"/>
 <rect x="260" y="350" width="40" height="40" fill="#c3aac9" stroke="white" stroke-width=".6"/><text x="280" y="375" text-anchor="middle" font-size="14" fill="#242531">H</text>

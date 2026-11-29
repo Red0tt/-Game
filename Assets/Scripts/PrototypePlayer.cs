@@ -664,7 +664,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
                 if(waterLevel!=null&&!waterLevel.CanEditFlower(i))break;
                 if(!flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,false))continue;
                 var beforeEdit=CaptureState();
-                if(flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,true)){history.Push(beforeEdit);body.position=position+direction;}
+                if(flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,true)){history.Push(beforeEdit);if(flowers[i].LastEditMovesActor)body.position=position+direction;}
                 EndAction();RefreshGates();break;
             }
             return;
@@ -680,7 +680,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
                 var beforePush=CaptureState();
                 if(flowers[i].TryPush(pushCell,pushStep,groundLayers,capsule,true))
                 {
-                    history.Push(beforePush);body.position=cell;pullFlower=-1;pullDirection=Vector2Int.zero;
+                    history.Push(beforePush);if(flowers[i].LastEditMovesActor)body.position=cell;pullFlower=-1;pullDirection=Vector2Int.zero;
                     EndAction();RefreshGates();Physics.SyncTransforms();CheckGridSupport();return;
                 }
             }
