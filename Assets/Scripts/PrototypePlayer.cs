@@ -103,6 +103,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     internal PrototypeFallingBlock[] WaterSceneBlocks => fallingBlocks;
     internal BoxCollider[] WaterStaticSolids => platformSolids;
+    internal PrototypePushBox[] WaterYellowBlocks => boxes;
     internal RectInt WaterGrid => gridBounds;
     internal void RefreshWaterProjections()
     {
@@ -630,6 +631,12 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             Destroy(controlsFont);
     }
 
+    private void ReportPaperEditFailure(PrototypeFanhua flower)
+    {
+        if(waterLevel!=null && flower.LastEditFailure==PrototypeFanhua.LengthLimitFailure)
+            waterLevel.ReportPaperEditFailure(flower.LastEditFailure);
+    }
+
     private void UpdateGridMovement()
     {
         Vector3 direction = queuedGridDirection;
@@ -662,7 +669,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             {
                 if(flowers[i].DistanceTo(playerCell)>1)continue;
                 if(waterLevel!=null&&!waterLevel.CanEditFlower(i))break;
-                if(!flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,false))continue;
+                if(!flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,false)){ReportPaperEditFailure(flowers[i]);continue;}
                 var beforeEdit=CaptureState();
                 if(flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,true)){history.Push(beforeEdit);if(flowers[i].LastEditMovesActor)body.position=position+direction;}
                 EndAction();RefreshGates();break;
@@ -675,7 +682,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         if(HasSupport(position))
             for(int i=0;i<flowers.Length;i++)
             {
-                if(!flowers[i].TryPush(pushCell,pushStep,groundLayers,capsule,false))continue;
+                if(!flowers[i].TryPush(pushCell,pushStep,groundLayers,capsule,false)){ReportPaperEditFailure(flowers[i]);continue;}
                 if(waterLevel!=null&&!waterLevel.CanEditFlower(i)){EndAction();return;}
                 var beforePush=CaptureState();
                 if(flowers[i].TryPush(pushCell,pushStep,groundLayers,capsule,true))

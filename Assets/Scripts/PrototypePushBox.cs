@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
+// Rigid movable yellow material. Blue and red use their material-specific components.
 public sealed class PrototypePushBox : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float weight = 1f;

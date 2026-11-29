@@ -12,7 +12,7 @@ public sealed class Learning15Review : EditorWindow
     void OnEnable() { var path=Path.Combine(Application.dataPath,"../Design/Learning15/PLAN.md"); plan=File.Exists(path)?File.ReadAllText(path):"设计文件缺失"; }
     void OnGUI()
     {
-        EditorGUILayout.HelpBox("第6—10关为翻花核心R2重做版，06/08/10参考解7/8/8次机制操作；第11—15关仍为设计稿。",MessageType.Warning);
+        EditorGUILayout.HelpBox("第07关为两黄块运输与翻花承托，第08关为借路改路；第06/10关保留构形题，第11—15关仍为设计稿。",MessageType.Warning);
         if(GUILayout.Button("打开前5关试玩入口")) BuildLearningFive.Open();
         if(GUILayout.Button("打开第6—10关试玩入口")) BuildLearningNextFive.Open();
         if(GUILayout.Button("打开15关关系总图")) Application.OpenURL(new System.Uri(Path.GetFullPath(Path.Combine(Application.dataPath,"../Design/Learning15/Learning15.svg"))).AbsoluteUri);

@@ -126,6 +126,14 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             for(int x=Mathf.CeilToInt(b.min.x+.01f);x<=Mathf.FloorToInt(b.max.x-.01f);x++)
             for(int z=Mathf.CeilToInt(b.min.z+.01f);z<=Mathf.FloorToInt(b.max.z-.01f);z++) solid.Add(new Vector2Int(x,z));
         }
+        // Standalone yellow blocks support the same blue/gray materials as yellow paper.
+        foreach(var block in player.WaterYellowBlocks)
+        {
+            if(block==null)continue;var shape=block.GetComponent<BoxCollider>();if(!shape.enabled)continue;
+            var b=shape.bounds;
+            for(int x=Mathf.CeilToInt(b.min.x+.01f);x<=Mathf.FloorToInt(b.max.x-.01f);x++)
+            for(int z=Mathf.CeilToInt(b.min.z+.01f);z<=Mathf.FloorToInt(b.max.z-.01f);z++)solid.Add(new Vector2Int(x,z));
+        }
         var currentFire=new HashSet<Vector2Int>();
         foreach(var flower in flowers)
         {
@@ -292,6 +300,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         return false;
     }
     internal void RejectReturn(bool occupied) => Notify(occupied?"这里会与蓝块或墙重叠，请游到岸边再切换":"这里没有地板，请先回到有地板的岸边");
+    internal void ReportPaperEditFailure(string text) => Notify(text);
     private void Notify(string text) { message=text; hintUntil=Time.unscaledTime+3; }
     internal bool TryMapBlocksToGrid(PrototypeFallingBlock[] sceneBlocks,PrototypeFanhua[] activeFlowers,
         LayerMask solids,RectInt grid,Vector2Int playerCell)

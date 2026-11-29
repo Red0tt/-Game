@@ -31,8 +31,11 @@ public static class BuildLearningNextFive
     [System.Serializable] public class ChallengeFile { public ChallengeRoom[] rooms; }
     [System.Serializable] public class ChallengeRoom { public int stage;public int[] spawn,exit;public RectData[] solids,floors; }
     [System.Serializable] public class RectData { public int x0,x1,z0,z1;public string name; }
+    public static void BuildSeven(){BuildLearningSevenConflict.Build();AssetDatabase.SaveAssets();Debug.Log("LEARNING_SEVEN_BUILT");}
     static void Room(int stage)
     {
+        if(stage==7){BuildLearningSevenConflict.Build();return;}
+        if(stage==8){BuildLearningEightRework.Build();return;}
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var root=new GameObject($"Learning {stage:00}");var solids=new List<BoxCollider>();var floors=new HashSet<Vector2Int>();var sources=new List<PrototypeFallingBlock>();
         var stone=new Color(.63f,.59f,.68f);var paper=new Color(.91f,.87f,.75f);
@@ -53,23 +56,13 @@ public static class BuildLearningNextFive
         }
         var spawn=new Vector2Int(2,4);var exit=new Vector2Int(6,7);var anchor=new Vector2Int(0,4);int palette=0;bool flower=true;Vector2Int? preparedEnd=null;
         var extraAnchors=new Vector2Int[0];var extraEnds=new Vector2Int[0];
-        if(stage==6||stage==8||stage==10)
+        if(stage==6||stage==10)
         {
             var config=JsonUtility.FromJson<ChallengeFile>(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../Design/Learning15/Revision2/ShapeChallenges.json")));
             var room=System.Array.Find(config.rooms,r=>r.stage==stage);
             spawn=new Vector2Int(room.spawn[0],room.spawn[1]);exit=new Vector2Int(room.exit[0],room.exit[1]);
             foreach(var r in room.floors)Floor(r.x0,r.x1,r.z0,r.z1);
             foreach(var r in room.solids)Solid(r.x0,r.x1,r.z0,r.z1,r.name);
-        }
-        if(stage==7)
-        {
-            spawn=new Vector2Int(0,2);exit=new Vector2Int(12,2);anchor=new Vector2Int(3,6);palette=2;preparedEnd=new Vector2Int(3,2);
-            extraAnchors=new[]{new Vector2Int(8,6)};extraEnds=new[]{new Vector2Int(8,2)};
-            Floor(-3,11,0,3);
-            Solid(-2,1,1,1,"Left tunnel floor");Solid(5,6,1,1,"Middle resting sill");Solid(10,14,1,1,"Far tunnel floor");
-            Solid(2,4,0,0,"First recessed sill");Solid(7,9,0,0,"Second recessed sill");
-            Solid(-2,2,4,4,"First low tunnel roof");Solid(5,7,4,4,"Middle low tunnel roof");Solid(10,14,4,4,"Far low tunnel roof");
-            Solid(3,4,10,10,"First paper cap");Solid(8,9,10,10,"Second paper cap");
         }
         if(stage==9)
         {

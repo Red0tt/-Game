@@ -6,7 +6,7 @@ public sealed class LearningFiveNavigation : MonoBehaviour
 {
     public int stage=1;
     Font font; GUIStyle label,button;
-    static readonly string[] Titles={"换一个方向","纸能碰到远处","路由自己铺","绕过纸背","看得见的深处","两次折返","双帘留路","反向取色","纸落成阶","三折限长"};
+    static readonly string[] Titles={"换一个方向","纸能碰到远处","路由自己铺","绕过纸背","看得见的深处","两次折返","先保住运输线","借路改路","纸落成阶","三折限长"};
     void OnGUI()
     {
         GUI.enabled=true;

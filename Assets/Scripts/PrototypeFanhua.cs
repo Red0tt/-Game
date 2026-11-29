@@ -112,6 +112,7 @@ internal sealed class PrototypeFanhua
 
     public Vector2Int AnchorCell => anchor;
     public Vector2Int EndCell => end;
+    public const string LengthLimitFailure="形变所需长度超过10格";
     public string LastEditFailure {get;private set;}
     public bool LastEditMovesActor {get;private set;}=true;
     public int Extension => LengthFor(end);
@@ -188,7 +189,7 @@ internal sealed class PrototypeFanhua
 
     public bool TryPush(Vector2Int player,Vector2Int step,LayerMask solids,Collider actor,bool apply)
     {
-        LastEditMovesActor=true;
+        LastEditMovesActor=true;LastEditFailure=null;
         if(platformMode)return false;
         if(TryBendDetachedBlue(player,step,solids,actor,apply,out bool blueContact))return true;
         if(blueContact)return false;
@@ -222,6 +223,7 @@ internal sealed class PrototypeFanhua
     // Shift a two-colour cross-section. Adjacent strips must still share an edge.
     public bool TryShiftStrip(Vector2Int player,Vector2Int step,LayerMask solids,Collider actor,bool apply)
     {
+        LastEditFailure=null;
         if(Axis==0 || platformMode || (Axis==1 ? step.x!=0 : step.y!=0))return false;
         Vector2Int chosen=default;int nearest=int.MaxValue;
         foreach(var cell in Footprint(end,true))
@@ -247,7 +249,8 @@ internal sealed class PrototypeFanhua
         // Edit the contacted section. Propagation only moves neighbours when the
         // one-cell slope limit requires it; straightening a tip must not drag an
         // entire equal-height run back into an earlier pillar.
-        valid=valid&&PropagateOffsets(station,min,max)&&LengthFor(end)<=10;
+        valid=valid&&PropagateOffsets(station,min,max);
+        if(valid&&LengthFor(end)>10){LastEditFailure=LengthLimitFailure;valid=false;}
         bool moveActor=true;
         if(valid&&!ValidateEdit(player+step,solids,actor,bondedBlue))
         {
