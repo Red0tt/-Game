@@ -1,11 +1,13 @@
-# 存档状态 · 2026-11-29
+# 存档状态 · 翻花核心重做 R2
 
-第1—10关已施工为独立Unity灰盒场景，等待人工验收学习连续性和操作手感，尚未标记正式验收完成。
+第6—10关已替换为R2翻花核心灰盒；不再使用独立蓝块或独立红反应格。第1—5关场景保持原样，等待人工反馈；第11—15关未施工。
 
-本轮新增第6—10关，已通过Play模式参考路线、初态纯步行绕解、指定失败分支、通关撤回与重开检查；前5关回归通过。01—10场景注册顺序连续，支持通关Enter前进与底部自由选关。
+第06/08/10关按至少5次有效机制操作设计。严格合并连续拉伸／同截面连续推拉后，参考解分别为7/8/8次；水平双排构形分支搜索下界为6/6/8。搜索不是所有颜色反应与连续物理输入的全局最短解证明。
 
-新增入口：Fanhua > Learning 15 > Open Levels 06-10。原入口Open First Five保留。主工程中已打开第6关供试玩，旧庭院与旧关卡未覆盖。
+新五关Play模式通关、指定绕解失败分支、撤回和重开检查通过：LEARNING_REVISION_TWO_PASSED。两处机制修复为蓝侧推动分派和蓝色斜接纸体的可进入判定。最终回归结果与日志在本轮完成后附录。
 
-交接与实际坐标：FIRST_FIVE_ACCEPTANCE.md、NEXT_FIVE_ACCEPTANCE.md。施工图：FirstFive-Maps.svg、NextFive-Maps.svg。Learning15.svg仍是旧15关关系草案，不能代替施工图。
+入口不变：Fanhua > Learning 15 > Open Levels 06-10。原庭院与旧关卡不覆盖。
 
-第11—15关仍为设计稿，未施工、未验证。继续工作应先读取当前机制代码与两份交接说明，不恢复旧液体流动规则，不为出口添加学习任务标志。
+验收说明：NEXT_FIVE_ACCEPTANCE.md；新初态施工图：NextFive-Maps.svg；数据与构形搜索：Revision2/ShapeChallenges.json、Revision2/ConstructionSearch.json；旧交接稿：Revision2/PREVIOUS_ACCEPTANCE.md。
+
+最终回归：前5关 `LEARNING_FIVE_PASSED`，机制实验室 `FANHUA_MECHANISM_LAB_PASSED`。日志分别为 ValidationLogs/LearningRevision2-FirstFive.log、ValidationLogs/LearningRevision2-Mechanisms.log。新关通关日志为 ValidationLogs/LearningRevision2-PlayMode.log。操作计数只存在于策划与验证输出，运行时出口没有读取它。

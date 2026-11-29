@@ -1,0 +1,78 @@
+{
+  "scope": "full two-colour connected paper, horizontal construction; not exhaustive continuous physics or other-colour reaction search",
+  "counting": "whole continuous pull/shift/compression = one; actor movement and switches = zero",
+  "results": [
+    {
+      "stage": 6,
+      "relaxed_minimum": 6,
+      "states": 20,
+      "necessary_target": "paper reaches far side of final comb",
+      "path": [
+        "pull continuously to station 2",
+        "shift station 2 by -1 in one continuous run",
+        "pull continuously to station 4",
+        "shift station 3 by -1 in one continuous run",
+        "shift station 4 by 1 in one continuous run",
+        "pull continuously to station 6"
+      ],
+      "target_offsets": [
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "stage": 8,
+      "relaxed_minimum": 6,
+      "states": 20,
+      "necessary_target": "paper reaches far side of final comb",
+      "path": [
+        "pull continuously to station 2",
+        "shift station 2 by -1 in one continuous run",
+        "pull continuously to station 4",
+        "shift station 3 by -1 in one continuous run",
+        "shift station 4 by 1 in one continuous run",
+        "pull continuously to station 6"
+      ],
+      "target_offsets": [
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "stage": 10,
+      "relaxed_minimum": 8,
+      "states": 43,
+      "necessary_target": "paper reaches far side of final comb",
+      "path": [
+        "pull continuously to station 2",
+        "shift station 2 by -1 in one continuous run",
+        "pull continuously to station 4",
+        "shift station 3 by -1 in one continuous run",
+        "shift station 4 by 1 in one continuous run",
+        "pull continuously to station 6",
+        "shift station 6 by -1 in one continuous run",
+        "pull continuously to station 7"
+      ],
+      "target_offsets": [
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        -1,
+        -1
+      ]
+    }
+  ]
+}

@@ -269,7 +269,12 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         if(waterView!=null)waterView.SetActive(pools.Count>0);
         foreach(var preview in sourcePreviews) preview.gameObject.SetActive(false);
     }
-    private bool Wet(Vector2 point) { foreach(var pool in pools) if(pool.Contains(point)) return true; return false; }
+    private bool Wet(Vector2 point)
+    {
+        foreach(var pool in pools)if(pool.Contains(point))return true;
+        if(flowers!=null)foreach(var flower in flowers)if(flower.ContainsBondedBluePoint(point))return true;
+        return false;
+    }
     internal bool Swim(Rigidbody2D body,Vector2 input,bool jump)
     {
         if(!Wet(body.position)) return false;

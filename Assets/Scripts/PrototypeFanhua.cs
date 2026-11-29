@@ -362,6 +362,21 @@ internal sealed class PrototypeFanhua
         return false;
     }
 
+    // Use the same continuous ribbon as the visible blue paper, including diagonal seams.
+    public bool ContainsBondedBluePoint(Vector2 point)
+    {
+        if(!HasBondedBlueRibbon)return false;
+        var origin=blueOrigins[blue[0]];bool positive=Axis==1?origin.y>anchor.y:origin.x==anchor.x;
+        var side=Axis==1?(positive?Vector2.up:Vector2.down):(positive?Vector2.left:Vector2.right);
+        var centers=PaperCenters();var bounds=new Bounds(new Vector3(point.x,point.y,0),new Vector3(.02f,.02f,1));
+        for(int i=1;i<centers.Count;i++)
+        {
+            var a=new Vector2(centers[i-1].x,centers[i-1].z);var b=new Vector2(centers[i].x,centers[i].z);
+            if(TriangleHits(a,b,b+side,bounds)||TriangleHits(a,b+side,a+side,bounds))return true;
+        }
+        return false;
+    }
+
     public bool HasBlueCell(Vector2Int cell)
     {
         if(Axis==0)return false;
@@ -378,7 +393,7 @@ internal sealed class PrototypeFanhua
 
     private bool TryBendDetachedBlue(Vector2Int player,Vector2Int step,LayerMask solids,Collider actor,bool apply,out bool contact)
     {
-        contact=false;if(Axis==0)return false;
+        contact=false;if(Axis==0||HasBondedBlueRibbon)return false;
         var chain=new List<PrototypeFallingBlock>(blue);chain.Sort((a,b)=>(Axis==1?blueOrigins[a].x:blueOrigins[a].y).CompareTo(Axis==1?blueOrigins[b].x:blueOrigins[b].y));
         int chosen=chain.FindIndex(b=>b.CurrentState.Water&&!b.CurrentState.Lost&&Vector2Int.RoundToInt(b.CurrentState.Position)==player+step);
         int bridgeOther=-1;

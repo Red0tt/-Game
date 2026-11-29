@@ -1,0 +1,273 @@
+{
+  "rooms": [
+    {
+      "stage": 6,
+      "mirror": false,
+      "anchor": [
+        0,
+        4
+      ],
+      "spawn": [
+        2,
+        4
+      ],
+      "exit": [
+        6,
+        7
+      ],
+      "solids": [
+        {
+          "x0": -3,
+          "x1": -1,
+          "z0": 4,
+          "z1": 4,
+          "name": "Entry abutment"
+        },
+        {
+          "x0": 3,
+          "x1": 3,
+          "z0": 5,
+          "z1": 18,
+          "name": "Upper comb"
+        },
+        {
+          "x0": 5,
+          "x1": 5,
+          "z0": 0,
+          "z1": 3,
+          "name": "Lower comb"
+        },
+        {
+          "x0": 8,
+          "x1": 8,
+          "z0": -4,
+          "z1": 18,
+          "name": "Exit shaft wall"
+        },
+        {
+          "x0": 6,
+          "x1": 7,
+          "z0": 8,
+          "z1": 18,
+          "name": "Exit shaft roof"
+        }
+      ],
+      "floors": [
+        {
+          "x0": -4,
+          "x1": 2,
+          "z0": -1,
+          "z1": 6,
+          "name": "Left work court"
+        },
+        {
+          "x0": 3,
+          "x1": 4,
+          "z0": -1,
+          "z1": 6,
+          "name": "Middle work court"
+        },
+        {
+          "x0": 5,
+          "x1": 7,
+          "z0": -1,
+          "z1": 6,
+          "name": "Final work court"
+        },
+        {
+          "x0": 5,
+          "x1": 6,
+          "z0": -1,
+          "z1": 3,
+          "name": "Low service aisle"
+        }
+      ],
+      "minimumRequired": 5,
+      "canonicalFinalEnd": 6
+    },
+    {
+      "stage": 8,
+      "mirror": true,
+      "anchor": [
+        0,
+        4
+      ],
+      "spawn": [
+        -1,
+        4
+      ],
+      "exit": [
+        -5,
+        7
+      ],
+      "solids": [
+        {
+          "x0": 2,
+          "x1": 4,
+          "z0": 4,
+          "z1": 4,
+          "name": "Entry abutment"
+        },
+        {
+          "x0": -2,
+          "x1": -2,
+          "z0": 5,
+          "z1": 18,
+          "name": "Upper comb"
+        },
+        {
+          "x0": -4,
+          "x1": -4,
+          "z0": 0,
+          "z1": 3,
+          "name": "Lower comb"
+        },
+        {
+          "x0": -7,
+          "x1": -7,
+          "z0": -4,
+          "z1": 18,
+          "name": "Exit shaft wall"
+        },
+        {
+          "x0": -6,
+          "x1": -5,
+          "z0": 8,
+          "z1": 18,
+          "name": "Exit shaft roof"
+        }
+      ],
+      "floors": [
+        {
+          "x0": -1,
+          "x1": 5,
+          "z0": -1,
+          "z1": 6,
+          "name": "Left work court"
+        },
+        {
+          "x0": -3,
+          "x1": -2,
+          "z0": -1,
+          "z1": 6,
+          "name": "Middle work court"
+        },
+        {
+          "x0": -6,
+          "x1": -4,
+          "z0": -1,
+          "z1": 6,
+          "name": "Final work court"
+        },
+        {
+          "x0": -5,
+          "x1": -4,
+          "z0": -1,
+          "z1": 3,
+          "name": "Low service aisle"
+        }
+      ],
+      "minimumRequired": 5,
+      "canonicalFinalEnd": 6
+    },
+    {
+      "stage": 10,
+      "mirror": false,
+      "anchor": [
+        0,
+        4
+      ],
+      "spawn": [
+        2,
+        4
+      ],
+      "exit": [
+        9,
+        5
+      ],
+      "solids": [
+        {
+          "x0": -3,
+          "x1": -1,
+          "z0": 4,
+          "z1": 4,
+          "name": "Entry abutment"
+        },
+        {
+          "x0": 3,
+          "x1": 3,
+          "z0": 5,
+          "z1": 18,
+          "name": "Upper comb"
+        },
+        {
+          "x0": 5,
+          "x1": 5,
+          "z0": 0,
+          "z1": 3,
+          "name": "Lower comb"
+        },
+        {
+          "x0": 7,
+          "x1": 7,
+          "z0": 5,
+          "z1": 18,
+          "name": "Final upper comb"
+        },
+        {
+          "x0": 10,
+          "x1": 10,
+          "z0": -4,
+          "z1": 18,
+          "name": "Exit shaft wall"
+        },
+        {
+          "x0": 8,
+          "x1": 9,
+          "z0": 7,
+          "z1": 18,
+          "name": "Exit shaft roof"
+        }
+      ],
+      "floors": [
+        {
+          "x0": -4,
+          "x1": 2,
+          "z0": -1,
+          "z1": 6,
+          "name": "Left work court"
+        },
+        {
+          "x0": 3,
+          "x1": 4,
+          "z0": -1,
+          "z1": 6,
+          "name": "Middle work court"
+        },
+        {
+          "x0": 5,
+          "x1": 6,
+          "z0": -1,
+          "z1": 6,
+          "name": "Second work court"
+        },
+        {
+          "x0": 6,
+          "x1": 9,
+          "z0": -1,
+          "z1": 4,
+          "name": "Final work court"
+        },
+        {
+          "x0": 5,
+          "x1": 6,
+          "z0": -1,
+          "z1": 3,
+          "name": "Low service aisle"
+        }
+      ],
+      "minimumRequired": 5,
+      "canonicalFinalEnd": 8
+    }
+  ]
+}
