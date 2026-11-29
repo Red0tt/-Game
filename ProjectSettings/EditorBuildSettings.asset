@@ -113,4 +113,19 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Level/Learning15/Learning05.unity
     guid: 5a04e6ab2af5a46cba46d9bdd8b780c2
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning06.unity
+    guid: f6167fb4553d3492d9cbdc0fe314afea
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning07.unity
+    guid: e4d1ab9b289c9445f970f62104325c33
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning08.unity
+    guid: 18f36dc749d5c453b8f2a18cd025b283
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning09.unity
+    guid: fdf6e14f1ea2d466aa0d71b5da703440
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning10.unity
+    guid: 6e637f693af86422bb4db1c4a66d0d4b
   m_configObjects: {}

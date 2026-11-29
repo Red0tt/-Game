@@ -12,8 +12,9 @@ public sealed class Learning15Review : EditorWindow
     void OnEnable() { var path=Path.Combine(Application.dataPath,"../Design/Learning15/PLAN.md"); plan=File.Exists(path)?File.ReadAllText(path):"设计文件缺失"; }
     void OnGUI()
     {
-        EditorGUILayout.HelpBox("前5关已制作并通过自动通关检查，待人工验收；第6—15关仍为设计稿。",MessageType.Warning);
+        EditorGUILayout.HelpBox("第1—10关已制作，待人工验收；第11—15关仍为设计稿。",MessageType.Warning);
         if(GUILayout.Button("打开前5关试玩入口")) BuildLearningFive.Open();
+        if(GUILayout.Button("打开第6—10关试玩入口")) BuildLearningNextFive.Open();
         if(GUILayout.Button("打开15关关系总图")) Application.OpenURL(new System.Uri(Path.GetFullPath(Path.Combine(Application.dataPath,"../Design/Learning15/Learning15.svg"))).AbsoluteUri);
         if(GUILayout.Button("打开现有主线入口")) UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Level/try/FanhuaWorldMap.unity");
         scroll=EditorGUILayout.BeginScrollView(scroll);

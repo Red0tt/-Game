@@ -19,9 +19,7 @@ public static class BuildLearningFive
     {
         System.IO.Directory.CreateDirectory(Folder);
         for (int stage = 1; stage <= 5; stage++) Room(stage);
-        var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        for (int i = 1; i <= 5; i++) { string path = $"{Folder}/Learning{i:00}.unity"; scenes.RemoveAll(s => s.path == path); scenes.Add(new EditorBuildSettingsScene(path, true)); }
-        EditorBuildSettings.scenes = scenes.ToArray(); AssetDatabase.SaveAssets();
+        BuildLearningNextFive.RegisterScenes(); AssetDatabase.SaveAssets();
         EditorSceneManager.OpenScene(Folder + "/Learning01.unity");
         Debug.Log("LEARNING_FIVE_BUILT");
     }
