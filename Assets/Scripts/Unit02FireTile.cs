@@ -4,13 +4,14 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider),typeof(Renderer))]
 public sealed class Unit02FireTile : MonoBehaviour
 {
+    [SerializeField] private Vector2 spikeDirection=Vector2.up;
     private BoxCollider2D projection;
     private Mesh spikeMesh;
     public Vector2Int Cell => Vector2Int.RoundToInt(new Vector2(transform.position.x,transform.position.z));
     public bool Cooled { get; private set; }
     internal void CreateProjection(Transform parent)
     {
-        if(spikeMesh==null){spikeMesh=FanhuaPaperMesh.Spikes(Vector2.up);GetComponent<MeshFilter>().sharedMesh=spikeMesh;}
+        if(spikeMesh==null){spikeMesh=FanhuaPaperMesh.Spikes(spikeDirection);GetComponent<MeshFilter>().sharedMesh=spikeMesh;}
         var obj=new GameObject(name+" · Unit02 fire footprint"); obj.transform.SetParent(parent,false);
         obj.transform.position=(Vector2)Cell;
         projection=obj.AddComponent<BoxCollider2D>(); projection.size=Vector2.one;
