@@ -1,3 +1,19 @@
+## 第五关用户手摆地图 · 角色碰撞修正
+
+保留用户修改后的第五关场景。修复默认角色显示网格大于实际胶囊导致的陷地／插墙；二维角色改为从三维胶囊投影尺寸。带布局组件的场景启动时自动登记手动复制的墙和蓝块，补上本关13个遗漏墙体。实际用户场景的落地、复制墙阻挡、切换和重置检查通过。详见 [PLAYER_COLLISION_FIX.md](PLAYER_COLLISION_FIX.md)。
+
+## 第五关最新版本 · 用户重画与关卡画板
+
+第五关现已按用户重画图重做，前版“接住之后”的强制承接条件已取消。蓝块下降碰红刺合成灰块，暂停在半空的灰块可以直接推动。左侧竖条改为黄墙，横向绿色条为门，出口位于左上；中央双侧红刺柱与右侧蓝带／黄色基座按图落地。两种开关分配均完成真实通关，含一条穿蓝色纸带返回左区的路线。
+
+增加 **Fanhua → 关卡画板**：Scene视图涂格／拖矩形，自动生成、连线并试玩；布局与生成物体一起保存在第五关场景中。使用见 [LEVEL_AUTHORING_GUIDE.md](LEVEL_AUTHORING_GUIDE.md)，地图见 [LEVEL05_USER_SKETCH.md](LEVEL05_USER_SKETCH.md)。以下均为历史记录，有冲突以本节及最新稿为准。
+
+## 2026-11-30 · 第五关按用户草图替换
+
+第五关改为「接住之后」：左移一列落灰、及时展开翻花承接、灰石与纸体交换占据两个开关，开启左侧长绿门。两种分配均已完成实际通关验证；漏接、迟接、半空灰块推动受阻、灰块推动撤回与单开关不放行一并检查。施工与参考操作见 [LEVEL05_USER_SKETCH.md](LEVEL05_USER_SKETCH.md)。第1—4关和第6—10关场景未在本次覆盖。灰石推动为共用规则变更。
+
+以下为此前记录；其中“第1—5关保持原样”已由本次第五关替换更新。
+
 # 存档状态 · 翻花核心重做 R2
 
 第6—10关已替换为R2翻花核心灰盒；不再使用独立蓝块或独立红反应格。第1—5关场景保持原样，等待人工反馈；第11—15关未施工。
@@ -57,3 +73,39 @@ Learning08 已替换旧镜像挡柱题，一条蓝黄翻花连接近岸、岛上
 独立验证 LEARNING_EIGHT_PASSED，后五关回归 LEARNING_REVISION_TWO_PASSED。日志：ValidationLogs/Learning08-Rework.log、Learning08-NextFiveRegression.log。第七关场景未写入；施工入口 BuildLearningEightRework.Build，验收入口 ValidateLearningNextFive.RunEight。
 
 前五关回归 LEARNING_FIVE_PASSED，01—10已分别验证。新增超预算信息不改变纸体合法形变的判定结果。初态镜头已根据实际渲染缩紧到6.5正交尺寸、焦点(4,5)，展示近岸、岛上工作区和出口；第七关场景SHA-1仍为6b5683acf7244491737f7924baaa3691cc3de62b。
+
+## 第九、十关纳入重做
+
+用户反馈两关均需改。新增 LEVEL09_10_REWORK_DIRECTIONS.md：第九关研究“消除危险与保留后续固化材料”的冲突；第十关先研究支撑用途交接，不再做加长挡柱折返。两关尚未替换，需先验证第九关反应依赖；第七、八关保留。
+
+## 第九关详细设计与前提检查
+
+新增LEVEL09_KEEP_THE_RED.md，细化局部保红、错列承托与提前撤走承托的候选冲突。独立Unity探针确认当前红刺会在蓝色零位移时碎裂（0→4格），因此承托蓝色保红的设计前提不成立。日志Learning09-RedSupportProbe.log。尚未修改材料规则或替换第九关场景，不能记作第九关已完成。
+
+## 第九关：先别消掉它（施工与独立验证完成）
+
+失托判定已修正为原配蓝色真正离开或丢失才使红段碎裂。新灰盒使用真实红蓝翻花、黄色承托块和独立上方蓝源，局部保红后成石。完整参考路线、全部清红失败、错列承托、提前撤托、反应撤回、暂停与重开通过，LEARNING_NINE_PASSED；材料专项FANHUA_MECHANISM_LAB_PASSED。反应后黄块搬运受蓝色占位限制，不按可自由回收设计。当前施工规格见LEVEL09_KEEP_THE_RED.md文末，旧“前提不成立”是修复前记录。
+
+第九关最终验收：前五关LEARNING_FIVE_PASSED、后五关LEARNING_REVISION_TWO_PASSED、翻花专项FANHUA_MECHANISM_LAB_PASSED；初态已实际渲染检查，预览Level09-KeepRed-Start.png。第七、八关场景哈希保持不变。UNITY_SYNC_OK与git diff --check通过。未提交或推送。
+
+## 第十关：交出支撑
+
+第九关难度反馈记录为“适合第四关左右”，暂不调整编号。第十关已制作独立支撑交接灰盒：载体先助登高、后运至终点；同一灰石先作高位中继，支撑变化后的下落又可能堵运输行。两条路线（先运输再续落／错时下落后进一步改形恢复）已实际通关。初态灰石由普通材料反应预结算并保存快照，不设游戏阶段旗标。完整规格LEVEL10_SUPPORT_HANDOFF.md。第七、八、九关场景保持。
+
+第十关后五关完整回归LEARNING_REVISION_TWO_PASSED、前五关LEARNING_FIVE_PASSED。初态无纯三维连接、初始载体运输受纸体阻挡、近侧改形受实体肩部约束、过早续落堵路、继续改形不瞬移灰石、裸最终进路无法登高等分支均通过；两条完整解法、完成撤回和重开通过。日志Learning10-HandoffPlay.log、Learning10-NextFiveRegression.log、Learning10-FirstFiveRegression.log。未提交或推送。
+
+第十关初态已实际渲染检查，预览Level10-Handoff-Start.png；载体、灰石、高跨台和最终出口均在镜头内。已仅写回Learning10场景，第07/08/09场景哈希与施工前一致。最终UNITY_SYNC_OK及git diff --check通过。
+
+## 第十关高台入口修正
+
+根据用户实机反馈，原两格整块高台入口拆成(5,7)低落脚点与X=6、Z=7…8后一级。跳高不变，普通方向跳跃验证通过，两条完整解法重新通过。旧“先竖直跳再向右”的精确回放不再作为此处可玩性的验收依据。
+
+入口修正最终验证：运行时真实顶面高差为灰石到低落脚点0格、低落脚点到上一级1格。两条完整路线及06—10回归通过，已更新Learning10场景及初态预览。日志Learning10-LandingFix.log、Learning10-LandingRegression.log、Learning10-LandingGeometry.log。
+
+## 第十关活动端下方操作平台
+
+用户反馈第4步缺少操作空间，已补X=3…6、Z=2…5的可行走地板。从(6,3)绕到(4,3)，下调后退至(4,2)的支撑与两条通关路线已验证；初态仍没有纯三维步行直达远侧操作区。地板不加入二维实体承托，不改变灰石的两次落点。验证LEARNING_TEN_PASSED，日志Learning10-LowerPlatform.log。
+
+下方平台操作同步修复：反向拉动优先角色正后方的接触纸格，避免等距侧邻截面误选。第十关恢复路线从(4,4)连续下拉到(4,3)/(4,2)，验证末截面正确降低、邻截面3保持不变。平台几何与两种操作侧均保留。
+
+下方平台最终回归：06—10关LEARNING_REVISION_TWO_PASSED，翻花材料／连续纸面专项FANHUA_MECHANISM_LAB_PASSED；新平台下方同列拉动验证通过。Learning10场景与预览已写回，UNITY_SYNC_OK及git diff --check通过。

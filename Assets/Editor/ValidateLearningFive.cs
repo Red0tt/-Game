@@ -54,7 +54,7 @@ public static class ValidateLearningFive
             if(SceneManager.GetActiveScene().name!=$"Learning{stage:00}"){EditorApplication.delayCall+=Test;return;}
             player=UnityEngine.Object.FindObjectOfType<PrototypePlayer>();player.enabled=false;
             if(Get("platformBody")==null)Call("Start");body=(Rigidbody2D)Get("platformBody");grid=player.GetComponent<Rigidbody>();Physics2D.simulationMode=SimulationMode2D.Script;Physics.SyncTransforms();
-            Check(!(bool)Get("requireAllGatesAtExit")&&Get("exitGate")==null,"exit is arrival only stage "+stage);
+            Check(stage==5?(bool)Get("requireAllGatesAtExit")&&Get("exitGate")!=null:!(bool)Get("requireAllGatesAtExit")&&Get("exitGate")==null,"exit contract stage "+stage);
             CheckGridBypass(stage);
             if(stage==1)
             {
@@ -89,14 +89,7 @@ public static class ValidateLearningFive
                 if(stage==3){Travel(7.9f);Tick(Vector2.right,true);for(int n=0;n<33;n++)Tick(Vector2.right);Wait(25);Travel(11);Wait(15);Switch();Check(player.Mode==PlayerMode.Grid,"bridge reaches far bank");Walk(0,1,3);Tick();}
                 else {Travel(5.9f);Tick(Vector2.right,true);for(int i=0;i<33;i++)Tick(Vector2.right);Wait(25);Check(body.position.x>8&&body.position.y>6.7f,"raised tip reaches high bank");Switch();Check(player.Mode==PlayerMode.Grid,"high bank return");for(int n=0;n<20&&grid.position.x<10;n++)Walk(1,0);Walk(0,1,3);Tick();}
             }
-            if(stage==5)
-            {
-                Switch();Wait(15);Travel(3);Wait(15);Check(player.GetComponent<PrototypeWaterLevel>().Simulation!=null,"blue interior exists");
-                for(int i=0;i<125;i++)Tick(Vector2.down);
-                Check(body.position.y<4,"blue allows deliberate descent");
-                for(int i=0;i<33;i++)Tick(Vector2.right);
-                for(int i=0;i<160;i++)Tick(Vector2.up);Tick();
-            }
+            if(stage==5)ValidateLearningNextFive.ValidateSketchFive(player);
             Check((bool)Get("levelComplete"),"stage "+stage+" actual route completes");
             Set("undoRequested",true);Tick();Check(!(bool)Get("levelComplete"),"undo leaves completion stage "+stage);
             Set("resetRequested",true);Tick();Check(!(bool)Get("levelComplete")&&player.Mode==PlayerMode.Grid,"restart restores stage "+stage);

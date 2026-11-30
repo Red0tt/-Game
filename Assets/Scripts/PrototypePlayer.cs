@@ -121,6 +121,9 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         body = GetComponent<Rigidbody>();
         capsule = GetComponent<CapsuleCollider>();
         spawnPosition = body.position;
+        var authoredLayout=GetComponentInParent<FanhuaLevelLayout>();
+        if(authoredLayout!=null)authoredLayout.CollectSceneMaterials(out platformSolids,out fallingBlocks);
+        FitCapsuleVisual();
         boxes = FindObjectsOfType<PrototypePushBox>();
         body.isKinematic = true;
         body.useGravity = false;
@@ -387,7 +390,11 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         platformBody.freezeRotation = true;
         platformBody.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         platformShape = proxy.AddComponent<CapsuleCollider2D>();
-        platformShape.size = new Vector2(0.64f, 0.8f);
+        // Project the actual 3D capsule footprint instead of a separate hard-coded size.
+        var actorBounds=capsule.bounds;
+        platformShape.size=new Vector2(actorBounds.size.x,actorBounds.size.z);
+        platformShape.offset=new Vector2(actorBounds.center.x-transform.position.x,actorBounds.center.z-transform.position.z);
+        platformShape.direction=platformShape.size.x>platformShape.size.y?CapsuleDirection2D.Horizontal:CapsuleDirection2D.Vertical;
         // Holding movement into a wall must not create friction that cancels gravity.
         platformPlayerMaterial = new PhysicsMaterial2D("Player Slide")
         {
@@ -618,6 +625,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void OnDestroy()
     {
+        if(capsuleVisualMesh!=null)Destroy(capsuleVisualMesh);
         foreach(var flower in flowers)flower.Dispose();
         if (platformPhysics != null)
             Destroy(platformPhysics);
@@ -679,6 +687,16 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         Vector3 cell = position + direction;
         var pushCell=Vector2Int.RoundToInt(new Vector2(position.x,position.z));
         var pushStep=new Vector2Int((int)direction.x,(int)direction.z);
+        if(waterLevel!=null && waterLevel.ContainsStone(pushCell+pushStep))
+        {
+            if(HasSupport(position) && waterLevel.TryPushStone(pushCell+pushStep,pushStep,groundLayers,false))
+            {
+                var beforeStone=CaptureState();
+                if(waterLevel.TryPushStone(pushCell+pushStep,pushStep,groundLayers,true))
+                {history.Push(beforeStone);body.position=cell;pullFlower=-1;pullDirection=Vector2Int.zero;}
+            }
+            EndAction();RefreshGates();Physics.SyncTransforms();CheckGridSupport();return;
+        }
         if(HasSupport(position))
             for(int i=0;i<flowers.Length;i++)
             {

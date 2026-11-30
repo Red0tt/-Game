@@ -6,7 +6,7 @@ using UnityEngine;
 public static class BuildLearningFive
 {
     public const string Folder = "Assets/Level/Learning15";
-    public static readonly string[] Titles = { "换一个方向", "纸能碰到远处", "路由自己铺", "绕过纸背", "看得见的深处" };
+    public static readonly string[] Titles = { "换一个方向", "纸能碰到远处", "路由自己铺", "绕过纸背", "落下的灰石" };
     [MenuItem("Fanhua/Learning 15/Open First Five")]
     public static void Open() { if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(Folder + "/Learning01.unity"); }
     [MenuItem("Fanhua/Learning 15/Rebuild First Five")]
@@ -25,6 +25,7 @@ public static class BuildLearningFive
     }
     static void Room(int stage)
     {
+        if(stage==5){BuildLearningFiveSketch.Build();return;}
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var root = new GameObject($"Learning {stage:00} · {Titles[stage-1]}");
         var solids = new List<BoxCollider>(); var floors = new HashSet<Vector2Int>(); var sources = new List<PrototypeFallingBlock>(); var gates = new List<PrototypePressureGate>();

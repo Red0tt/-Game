@@ -160,6 +160,24 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         foreach(var flower in flowers){flower.ResolveUnsupportedRed();foreach(var cell in flower.BrokenFireCells)simulation.RemoveFire(cell);}
         for(int i=0;i<sources.Count;i++) if(simulation.Remaining(i)<.00001f) sources[i].Discard();
     }
+    internal bool ContainsStone(Vector2Int cell)
+    {
+        if(simulation!=null) foreach(var at in simulation.StoneCells) if(at==cell) return true;
+        return false;
+    }
+    internal bool TryPushStone(Vector2Int from,Vector2Int step,LayerMask layers,bool apply)
+    {
+        if(platformMode || simulation==null)return false;
+        foreach(var view in stoneViews)
+        {
+            if(!view.activeSelf || Vector2Int.RoundToInt(new Vector2(view.transform.position.x,view.transform.position.z))!=from)continue;
+            if(!PrototypePushBox.TryGetPushDestination(view.GetComponent<BoxCollider>(),new Vector3(step.x,0,step.y),layers,out bool supported)||!supported)return false;
+            if(!apply)return true;
+            if(!simulation.TryMoveStone(from,from+step))return false;
+            RenderStones();return true;
+        }
+        return false;
+    }
     private void RenderStones()
     {
         var cells=simulation==null ? new List<Vector2Int>() : new List<Vector2Int>(simulation.StoneCells);

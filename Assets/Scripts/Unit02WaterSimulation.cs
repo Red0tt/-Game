@@ -12,6 +12,7 @@ public sealed class Unit02WaterSimulation
         public float[] Spent, Lost;
         public Dictionary<Vector2Int, float> Fires = new Dictionary<Vector2Int, float>();
         public Dictionary<Vector2Int, Vector2Int> Stones = new Dictionary<Vector2Int, Vector2Int>();
+        public HashSet<Vector2Int> SettledStones = new HashSet<Vector2Int>();
         public int Tick;
         public bool CohesiveBlue;
     }
@@ -41,7 +42,7 @@ public sealed class Unit02WaterSimulation
         for(int j=0;j<oldCount;j++)if(!used.Contains(j))
             for(int i=0;i<order.Length;i++)if(order[i]<0){order[i]=j;used.Add(j);break;}
         // Sources already emitted remain represented; fresh paper adds only its own water.
-        state=new State{Anchors=(Vector2Int[])anchors.Clone(),Spent=new float[anchors.Length],Lost=new float[anchors.Length],Fires=old.Fires,Stones=old.Stones,Tick=old.Tick,CohesiveBlue=old.CohesiveBlue};
+        state=new State{Anchors=(Vector2Int[])anchors.Clone(),Spent=new float[anchors.Length],Lost=new float[anchors.Length],Fires=old.Fires,Stones=old.Stones,SettledStones=old.SettledStones,Tick=old.Tick,CohesiveBlue=old.CohesiveBlue};
         SourceCount=anchors.Length;
         foreach(var pair in old.Cells)
         {var amounts=new float[SourceCount];for(int i=0;i<SourceCount;i++)if(order[i]>=0)amounts[i]=pair.Value[order[i]];state.Cells.Add(pair.Key,amounts);}
@@ -231,6 +232,19 @@ public sealed class Unit02WaterSimulation
         Burn();
         StepStones();Clean(); state.Tick++;
     }
+    public bool IsStoneSettled(Vector2Int cell)
+    {
+        foreach(var pair in state.Stones) if(pair.Value==cell) return state.SettledStones.Contains(pair.Key);
+        return false;
+    }
+    public bool TryMoveStone(Vector2Int from,Vector2Int to)
+    {
+        if(Mathf.Abs(to.x-from.x)+Mathf.Abs(to.y-from.y)!=1 || !Bounds.Contains(to) || Blocked(to) || Depth(to)>Epsilon) return false;
+        foreach(var pair in state.Stones)
+            if(pair.Value==from)
+            {state.Stones[pair.Key]=to;return true;}
+        return false;
+    }
     private void StepStones()
     {
         // Bottom-up order permits a stack to fall without interpenetrating.
@@ -239,7 +253,8 @@ public sealed class Unit02WaterSimulation
         foreach(var origin in origins)
         {
             var cell=state.Stones[origin]; var below=cell+Vector2Int.down;
-            if(Blocked(below) || Depth(below)>.000001f) continue;
+            if(Blocked(below) || Depth(below)>.000001f) {state.SettledStones.Add(origin);continue;}
+            state.SettledStones.Remove(origin);
             if(Bounds.Contains(below)) state.Stones[origin]=below;
             else state.Stones.Remove(origin);
         }
@@ -274,7 +289,7 @@ public sealed class Unit02WaterSimulation
     private static State Copy(State input)
     {
         var result=new State { Anchors=(Vector2Int[])input.Anchors.Clone(), Spent=(float[])input.Spent.Clone(),
-            Lost=(float[])input.Lost.Clone(), Fires=new Dictionary<Vector2Int,float>(input.Fires), Stones=new Dictionary<Vector2Int,Vector2Int>(input.Stones), Tick=input.Tick, CohesiveBlue=input.CohesiveBlue };
+            Lost=(float[])input.Lost.Clone(), Fires=new Dictionary<Vector2Int,float>(input.Fires), Stones=new Dictionary<Vector2Int,Vector2Int>(input.Stones), SettledStones=new HashSet<Vector2Int>(input.SettledStones), Tick=input.Tick, CohesiveBlue=input.CohesiveBlue };
         foreach(var pair in input.Cells) result.Cells.Add(pair.Key,(float[])pair.Value.Clone());
         return result;
     }

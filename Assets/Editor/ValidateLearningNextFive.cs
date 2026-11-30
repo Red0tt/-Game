@@ -13,9 +13,13 @@ public static class ValidateLearningNextFive
     static readonly BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
     static PrototypePlayer player;static Rigidbody2D body;static Rigidbody grid;static bool mirror;
     static ValidateLearningNextFive(){EditorApplication.playModeStateChanged+=OnPlay;}
+    public static void RunSketchFiveWithPreview(){SessionState.SetBool("SketchFivePreview",true);RunSketchFive();}
+    public static void RunSketchFive(){ValidateFanhuaLevelAuthoring.Run();GrayRuleChecks.Run();BuildLearningFiveSketch.Build();SessionState.SetInt("LearningNextTest",5);EditorApplication.isPlaying=true;}
     public static void Run(){BuildLearningNextFive.Build();SessionState.SetInt("LearningNextTest",6);EditorApplication.isPlaying=true;}
     public static void RunSeven(){BuildLearningNextFive.BuildSeven();SessionState.SetBool("OnlySeven",true);SessionState.SetInt("LearningNextTest",7);EditorApplication.isPlaying=true;}
     public static void RunEight(){BuildLearningEightRework.Build();SessionState.SetBool("OnlyEight",true);SessionState.SetInt("LearningNextTest",8);EditorApplication.isPlaying=true;}
+    public static void RunNine(){BuildLearningNineKeepRed.Build();SessionState.SetBool("OnlyNine",true);SessionState.SetInt("LearningNextTest",9);EditorApplication.isPlaying=true;}
+    public static void RunTen(){BuildLearningTenHandoff.Build();SessionState.SetBool("OnlyTen",true);SessionState.SetInt("LearningNextTest",10);EditorApplication.isPlaying=true;}
     static void OnPlay(PlayModeStateChange state){if(state==PlayModeStateChange.EnteredPlayMode&&SessionState.GetInt("LearningNextTest",0)>0)EditorApplication.delayCall+=Test;}
     static object Get(string n)=>typeof(PrototypePlayer).GetField(n,Flags).GetValue(player);
     static void Set(string n,object v)=>typeof(PrototypePlayer).GetField(n,Flags).SetValue(player,v);
@@ -277,27 +281,164 @@ Move(4,3);Walk(0,1);
         Move(10,6);Switch();Wait(5);
         SwimTo(new Vector2(9.2f,6.48f));Tick(Vector2.right,true);Hold(Vector2.right,28);Wait(20);
     }
+    static void KeepRed()
+    {
+        var water=player.GetComponent<PrototypeWaterLevel>();
+        bool Fire(int x){foreach(Vector2Int cell in (IEnumerable)PaperGet("FireCells"))if(cell==new Vector2Int(x,5))return true;return false;}
+        bool Stone(int z=5){foreach(var cell in water.Simulation.StoneCells)if(cell==new Vector2Int(2,z))return true;return false;}
+        void Support(int pushes=1){Move(4,3);Walk(-1,0,pushes);}
+        void Release(int ticks=110){Move(-1,5);Switch();Wait(ticks);}
+        // Clearing every spike is a real local success, but destroys the required reaction target.
+        Release();Check(Count(PaperGet("BrokenFireCells"))==3&&water.Simulation.TotalSpent==0,"clearing all spikes removes the future stone material");
+        Set("undoRequested",true);Tick();Check(player.Mode==PlayerMode.Grid&&Count(PaperGet("BrokenFireCells"))==0&&Fire(2),"undo restores the failed reaction and target material");Release();
+        Travel(-.7f);Tick(Vector2.right,true);Hold(Vector2.right,65);Wait(30);
+        Check(!(bool)Get("levelComplete"),"cleared gap without stone cannot reach high exit");Reset();
+        Support(2);Release();Check(Fire(1)&&!Fire(2)&&water.Simulation.TotalSpent==0,"wrong column preserves a spike but misses upper blue");Reset();
+        Support();Release(5);Check(Fire(2)&&Count(PaperGet("BrokenFireCells"))==0,"stationary blue remains genuine red support before first fall");
+        Switch();Move(1,3);Walk(1,0);Release();
+        Check(!Fire(2)&&water.Simulation.TotalSpent==0,"withdrawing support before reaction loses target red");Reset();
+        Support();Release();Check(Stone()&&water.Simulation.TotalSpent>.99f,"correct support makes the high gray intermediate step");
+        Switch();
+        var yellow=GameObject.Find("Yellow support").GetComponent<BoxCollider>();bool canRecover=false;
+        var destination=typeof(PrototypePushBox).GetMethod("TryGetPushDestination",BindingFlags.Static|BindingFlags.NonPublic);
+        foreach(var d in new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right})
+        {
+            var stance=new Vector2Int(2,3)-d;if(!FreeCell(stance))continue;
+            var args=new object[]{yellow,new Vector3(d.x,0,d.y),(LayerMask)1,false};
+            if((bool)destination.Invoke(null,args)&&(bool)args[3])canRecover=true;
+        }
+        Check(!canRecover,"after reaction blue occupancy removes the yellow block recovery stances");Reset();
+        // Reference: preserve one section, allow the approach sections to break, then solidify it.
+        Support();Release(5);Check(Count(PaperGet("BrokenFireCells"))==0,"zero-displacement red does not shatter");
+        Wait(20);Check(Fire(2)&&!Fire(0)&&!Fire(1),"local support preserves only the target while the approach clears");
+        Switch();int tick=water.Simulation.TickCount;Wait(100);Check(water.Simulation.TickCount==tick&&Fire(2),"grid pause preserves material and timing");
+        Switch();Wait(110);Check(Stone()&&water.Simulation.TotalSpent>.99f,"upper blue solidifies preserved red without extra material");
+        Travel(-.7f);Tick(Vector2.right,true);Hold(Vector2.right,32);Wait(30);
+        Check(body.position.y>5.8f,"cleared approach reaches gray intermediate step");Travel(2.1f);Wait(20);
+        Tick(Vector2.right,true);Hold(Vector2.right,25);Wait(30);Check(body.position.y>6.8f,"gray intermediate step reaches high exit bank");Travel(5);Tick();
+    }
+    static void Handoff()
+    {
+        var water=player.GetComponent<PrototypeWaterLevel>();
+        int StoneHeight(){foreach(var at in water.Simulation.StoneCells)if(at.x==4)return at.y;throw new Exception("handoff stone missing");}
+        float Carrier()=>GameObject.Find("Yellow carrier").GetComponent<PrototypePushBox>().Position.x;
+        void Mount()
+        {
+            Move(0,7);Switch();Wait(20);Travel(.25f);Tick(Vector2.right,true);Hold(Vector2.right,22);Wait(40);Travel(2.25f);Wait(15);
+            Tick(Vector2.right,true);Hold(Vector2.right,21);Wait(40);Check(body.position.y>7.8f,"carrier and high gray supply the initial ascent");
+            Travel(4.05f);Wait(15);Tick(Vector2.right,true);Hold(Vector2.right,14);Wait(35);
+            Check(body.position.y>7.7f,"gray reaches the lowered landing with an ordinary directional jump");
+            Travel(5.1f);Wait(15);Tick(Vector2.right,true);Hold(Vector2.right,14);Wait(35);Travel(7.4f);Wait(10);Switch();
+            Check(player.Mode==PlayerMode.Grid,"gray bridge grants access to far island operating side");
+        }
+        void Transport()
+        {Move(1,6);Walk(1,0,12);Check(Carrier()==14,"carrier passes the former support column and low passage");}
+        void Finish()
+        {
+            Move(13,6);Switch();Wait(20);Tick(Vector2.right,true);Hold(Vector2.right,14);Wait(40);Travel(14.1f);Wait(15);
+            Tick(Vector2.right,true);Hold(Vector2.right,20);Wait(30);Travel(15);Tick();
+        }
+        var reach=new HashSet<Vector2Int>{new Vector2Int(0,7)};var queue=new Queue<Vector2Int>();queue.Enqueue(new Vector2Int(0,7));
+        while(queue.Count>0)
+        {
+            var at=queue.Dequeue();foreach(var d in new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right})
+            {var next=at+d;if(reach.Contains(next)||!FreeCell(next)||PullEdge(at,d)||PushEdge(at,d))continue;reach.Add(next);queue.Enqueue(next);}
+        }
+        Check(!reach.Contains(new Vector2Int(5,6)),"initial work sides are not connected by bare grid walking");
+        Check(StoneHeight()==7&&(int)PaperGet("Extension")==4,"authored initial state contains raised paper and real gray material");
+        Move(1,6);Walk(1,0,12);Check(Carrier()==3,"pushing the final step early is blocked by the paper support");Reset();
+        Move(3,6);Check(!(bool)PaperCall("TryShiftStrip",new Vector2Int(3,6),Vector2Int.down,(LayerMask)1,player.GetComponent<Collider>(),false),"near-side deformation collides with the shoulder rather than lowering the remote support");Reset();
+        Mount();Move(4,4);EditStrip(-1);
+        var lowerState=PaperCall("Capture");var lowerOffsets=(IDictionary)lowerState.GetType().GetField("Offsets").GetValue(lowerState);
+        Check((int)lowerOffsets[3]==0&&(int)lowerOffsets[4]==0,"under-paper pull targets the same column instead of an equally close side strip");
+        Check(StoneHeight()==7&&FreeCell(new Vector2Int(4,6)),"paper moves first while gray is paused and transport appears clear");
+        Move(7,6);Switch();Wait(45);Switch();
+        Check(StoneHeight()==6&&!FreeCell(new Vector2Int(4,6)),"premature continuation drops gray into the carrier transport row");
+        Move(6,3);Move(4,3);Check(FreeCell(new Vector2Int(4,2)),"lower work platform supports the next edit and retreat");
+        EditStrip(-1);Check(grid.position.z==2,"under-paper edit keeps the actor on the new platform");
+        Check(StoneHeight()==6,"further shaping does not teleport the paused gray");
+        Move(7,6);Switch();Wait(45);Switch();Check(StoneHeight()==5&&FreeCell(new Vector2Int(4,6)),"second support change and resumed fall permanently clear the transport row");
+        // The far workshop cannot substitute for the carrier's final height.
+        Move(13,6);Switch();Wait(20);Tick(Vector2.right,true);Hold(Vector2.right,20);Wait(40);
+        Check(!(bool)Get("levelComplete"),"high exit cannot be jumped from the bare final approach");Switch();
+        Check(player.Mode==PlayerMode.Grid,"failed exit attempt can return to the workshop without resetting material");
+        Transport();Finish();Check((bool)Get("levelComplete"),"recovering from the wrong-time drop completes through the lower support route");
+        Reset();Check(StoneHeight()==7&&Carrier()==2,"reset restores stone, paper and carrier together");
+        // Alternative: keep the intermediate gray paused until the carrier has passed.
+        Mount();Move(5,6);EditStrip(-1);Transport();
+        Check(StoneHeight()==7,"timing route transports carrier before allowing the second fall");Finish();
+        Check(StoneHeight()==6,"later gray drop stays behind the transported carrier");
+    }
+    public static void ValidateSketchFive(PrototypePlayer activePlayer)
+    {
+        mirror=false;player=activePlayer;player.enabled=false;if(Get("platformBody")==null)Call("Start");body=(Rigidbody2D)Get("platformBody");grid=player.GetComponent<Rigidbody>();Physics2D.simulationMode=SimulationMode2D.Script;Physics.SyncTransforms();SketchFive();
+    }
+    static void CaptureSketchPreview()
+    {
+        var camera=Camera.main;typeof(PrototypeCamera).GetMethod("LateUpdate",Flags).Invoke(camera.GetComponent<PrototypeCamera>(),null);
+        var previous=RenderTexture.active;var target=new RenderTexture(1600,1000,24);camera.targetTexture=target;camera.Render();RenderTexture.active=target;
+        var image=new Texture2D(1600,1000,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,1600,1000),0,0);image.Apply();
+        System.IO.File.WriteAllBytes(System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Level05-Sketch-Start.png"),image.EncodeToPNG());
+        camera.targetTexture=null;RenderTexture.active=previous;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(image);
+    }
+    static void SketchFive()
+    {
+        var water=player.GetComponent<PrototypeWaterLevel>();var gate=(PrototypePressureGate)Get("exitGate");
+        bool Stone(int x,int z){foreach(var c in water.Simulation.StoneCells)if(c==new Vector2Int(x,z))return true;return false;}
+        void Release(int ticks=200)
+        {
+            Switch();Wait(15);Travel(15);SwimTo(new Vector2(15,11));SwimTo(new Vector2(14.2f,11));Switch();
+            Check(player.Mode==PlayerMode.Grid,"right blue column reaches upper workshop");
+            Move(11,11);Walk(-1,0,5);Check((Vector2Int)PaperGet("EndCell")==new Vector2Int(7,11),"upper flower opens over row of red spikes");
+            Switch();Wait(ticks);Switch();Check(player.Mode==PlayerMode.Grid,"upper left shoulder permits pausing");
+            Debug.Log("REDRAW_STONES "+string.Join(",",water.Simulation.StoneCells));
+        }
+        void Finish(bool throughBlue=false)
+        {
+            Check(gate.IsOpen,"both material switches open horizontal green door");
+            if(throughBlue)
+            {
+                Switch();Wait(10);SwimTo(new Vector2(7,2));SwimTo(new Vector2(4,2));Tick(Vector2.up,true);Hold(Vector2.up,12);Switch();
+                Check(player.Mode==PlayerMode.Grid&&gate.IsOpen,"blue passage returns to left aisle while preserving both contacts");
+            }
+            Move(1,10);Tick();Check((bool)Get("levelComplete"),"redrawn level reaches upper-left exit");
+        }
+        Release(45);Check(water.Simulation.TotalSpent>=4&&Count(water.Simulation.StoneCells)>=4,"upper blue reacts with multiple red spikes");
+        Check(Stone(10,7)||Stone(10,6),"gray falls without lower flower");
+        int height=0;foreach(var c in water.Simulation.StoneCells)if(c.x==10)height=c.y;
+        Move(10,height-1);Walk(0,1);Check(Stone(10,height+1),"new airborne gray can be pushed before anything catches it");
+        Set("undoRequested",true);Tick();Check(Stone(10,height),"undo restores paused airborne gray");Reset();
+        // Route A: move one reacted gray through the lower corridor, use paper on lower contact.
+        Release();Check(Stone(10,3),"gray descends onto authored bottom bank without paper catcher");
+        Move(11,3);Walk(-1,0,5);Check(Stone(5,3)&&!gate.IsOpen,"gray occupies upper switch, door stays closed with one contact");
+        Set("undoRequested",true);Tick();Check(Stone(6,3),"gray push undo keeps material identity");Walk(-1,0);
+        Move(3,1);Walk(1,0,6);Check((Vector2Int)PaperGet("EndCell",1)==new Vector2Int(8,1),"lower flower extends to lower-contact column");
+        Move(8,3);Walk(0,-1);Finish(true);Reset();
+        // Route B: lower gray via the open left aisle; raise paper to the upper contact.
+        Release();Move(11,3);Walk(-1,0,5);Move(5,4);Walk(0,-1,3);Check(Stone(5,0),"gray can descend through left working aisle");
+        Move(4,0);Walk(1,0,3);Check(Stone(8,0)&&!gate.IsOpen,"gray occupies lower contact");
+        Move(3,1);Walk(1,0,3);Check((Vector2Int)PaperGet("EndCell",1)==new Vector2Int(5,1),"lower flower positioned for upper contact");
+        Move(5,3);EditStrip(1,1);EditStrip(1,1);Finish();
+    }
     static void Test()
     {
         try
         {
             int stage=SessionState.GetInt("LearningNextTest",6);if(SceneManager.GetActiveScene().name!=$"Learning{stage:00}"){EditorApplication.delayCall+=Test;return;}
             mirror=false;player=UnityEngine.Object.FindObjectOfType<PrototypePlayer>();player.enabled=false;if(Get("platformBody")==null)Call("Start");body=(Rigidbody2D)Get("platformBody");grid=player.GetComponent<Rigidbody>();Physics2D.simulationMode=SimulationMode2D.Script;Physics.SyncTransforms();
-            Check(stage==7?Get("exitGate")!=null:!(bool)Get("requireAllGatesAtExit")&&Get("exitGate")==null,"exit contract "+stage);Check(((Array)Get("flowers")).Length>0,"flower is present "+stage);Check(((PrototypeFallingBlock[])Get("fallingBlocks")).Length==(stage==7?1:0),"authored blue sources "+stage);
-            if(stage==6||stage==10){Shortcuts(stage);Challenge(stage);Debug.Log("LEARNING_R2_REFERENCE_MECHANISM_RUNS "+stage+" "+(stage==6?6:7));}
+            if(stage==5){if(SessionState.GetBool("SketchFivePreview",false)){SessionState.SetBool("SketchFivePreview",false);CaptureSketchPreview();}SketchFive();Debug.Log("LEARNING_FIVE_SKETCH_PASSED");SessionState.SetInt("LearningNextTest",0);EditorApplication.Exit(0);return;}
+            Check(stage==7?Get("exitGate")!=null:!(bool)Get("requireAllGatesAtExit")&&Get("exitGate")==null,"exit contract "+stage);Check(((Array)Get("flowers")).Length>0,"flower is present "+stage);Check(((PrototypeFallingBlock[])Get("fallingBlocks")).Length==(stage==7||stage==9||stage==10?1:0),"authored blue sources "+stage);
+            if(stage==6){Shortcuts(stage);Challenge(stage);Debug.Log("LEARNING_R2_REFERENCE_MECHANISM_RUNS "+stage+" "+(stage==6?6:7));}
             if(stage==7)Conflict();
             if(stage==8)BorrowRoute();
-            if(stage==9)
-            {
-                Palette(3);Walk(1,0,3);ExpectEnd(4);Move(-1,3);Switch();Wait(80);
-                var water=player.GetComponent<PrototypeWaterLevel>();bool caught=false;foreach(var stone in water.Simulation.StoneCells)if(stone==new Vector2Int(4,3))caught=true;
-                Check(caught&&water.Simulation.TotalSpent>=4.99f,"the flower itself creates and drops gray steps");
-                Travel(-.8f);Tick(Vector2.right,true);Hold(Vector2.right,28);Wait(25);Check(body.position.y>3.7f,"stand on left flower stone");Travel(1.9f);Tick(Vector2.right,true);Hold(Vector2.right,27);Wait(20);Check(body.position.y>3.7f,"stand on intermediate flower stone");Travel(4.2f);Wait(10);Tick(Vector2.right,true);Hold(Vector2.right,36);Wait(25);Switch();Check(player.Mode==PlayerMode.Grid,"return on high stone bank");Move(9,7);Tick();
-            }
+            if(stage==9)KeepRed();
+            if(stage==10)Handoff();
             Check((bool)Get("levelComplete"),"actual revised route completes "+stage);Set("undoRequested",true);Tick();Check(!(bool)Get("levelComplete"),"completion undo "+stage);Set("resetRequested",true);Tick();Check(player.Mode==PlayerMode.Grid&&!(bool)Get("levelComplete"),"reset restores "+stage);
             if(stage==7)Check((Vector2Int)PaperGet("EndCell")==new Vector2Int(1,-1)&&GameObject.Find("Yellow block A").transform.position.x==-6,"paper and yellow blocks reset");
-            else Check((Vector2Int)PaperGet("EndCell")==new Vector2Int(0,4),"folded paper restored");
+            else Check((Vector2Int)PaperGet("EndCell")==new Vector2Int(stage==9?2:stage==10?4:0,4),"authored paper restored");
             Debug.Log("LEARNING_R2_STAGE_PASSED "+stage);
+            if(SessionState.GetBool("OnlyTen",false)){SessionState.SetBool("OnlyTen",false);SessionState.SetInt("LearningNextTest",0);Debug.Log("LEARNING_TEN_PASSED");EditorApplication.Exit(0);return;}
+            if(SessionState.GetBool("OnlyNine",false)){SessionState.SetBool("OnlyNine",false);SessionState.SetInt("LearningNextTest",0);Debug.Log("LEARNING_NINE_PASSED");EditorApplication.Exit(0);return;}
             if(SessionState.GetBool("OnlyEight",false)){SessionState.SetBool("OnlyEight",false);SessionState.SetInt("LearningNextTest",0);Debug.Log("LEARNING_EIGHT_PASSED");EditorApplication.Exit(0);return;}
             if(SessionState.GetBool("OnlySeven",false)){SessionState.SetBool("OnlySeven",false);SessionState.SetInt("LearningNextTest",0);Debug.Log("LEARNING_SEVEN_PASSED");EditorApplication.Exit(0);return;}
             if(stage<10){SessionState.SetInt("LearningNextTest",stage+1);SceneManager.LoadScene($"Learning{stage+1:00}");EditorApplication.delayCall+=Test;}

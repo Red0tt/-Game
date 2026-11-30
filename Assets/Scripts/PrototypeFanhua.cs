@@ -229,6 +229,7 @@ internal sealed class PrototypeFanhua
         foreach(var cell in Footprint(end,true))
         {int d=Mathf.Abs(cell.x-player.x)+Mathf.Abs(cell.y-player.y);if(d<nearest){nearest=d;chosen=cell;}}
         if(Contains(player+step,end)){chosen=player+step;nearest=1;}
+        else if(Contains(player-step,end)){chosen=player-step;nearest=1;} // Pull the contacted strip behind the actor before considering side neighbours.
         if(nearest>1&&TouchesBondedBlue(player+step))
         {
             foreach(var cell in new List<Vector2Int>(Footprint(end,true)))
@@ -493,10 +494,17 @@ internal sealed class PrototypeFanhua
             }
             var mesh=FanhuaPaperMesh.Ribbon(centers,positive,Axis==1);int offset=vertices.Count;vertices.AddRange(mesh.vertices);foreach(int index in mesh.triangles)triangles.Add(offset+index);Object.Destroy(mesh);run.Clear();
         }
+        Vector2? previousDisplacement=null;
         foreach(var block in chain)
         {
             var original=blueOrigins[block];
-            if(block.CurrentState.Lost||!block.CurrentState.Water){Flush();continue;}
+            if(block.CurrentState.Lost||!block.CurrentState.Water){Flush();previousDisplacement=null;continue;}
+            int station=Axis==1?original.x:original.y;
+            Vector2 rest=original+(Axis==1?Vector2Int.up:Vector2Int.right)*OffsetAt(station);
+            Vector2 displacement=block.CurrentState.Position-rest;
+            // Preserve designed folds, but never stretch a seam between independently moved blocks.
+            if(previousDisplacement.HasValue&&(displacement-previousDisplacement.Value).sqrMagnitude>.0001f)Flush();
+            previousDisplacement=displacement;
             positive=Axis==1?original.y>anchor.y:original.x==anchor.x;
             var p=block.CurrentState.Position;
             var center=Axis==1?new Vector3(p.x,.5f,p.y+(positive?-.5f:.5f)):new Vector3(p.x+(positive?.5f:-.5f),.5f,p.y);
@@ -1056,14 +1064,19 @@ internal sealed class PrototypeFanhua
         foreach(var tile in red)
         {
             if(filled.Contains(tile)||broken.Contains(tile))continue;
-            var p=tile.transform.position;
+            var cell=redGridCells[tile];
             bool yellow=false;
-            foreach(var cell in YellowCells)if(Mathf.Abs(cell.x-p.x)+Mathf.Abs(cell.y-p.z)==1){yellow=true;break;}
+            foreach(var support in YellowCells)if(Mathf.Abs(support.x-cell.x)+Mathf.Abs(support.y-cell.y)==1){yellow=true;break;}
             if(yellow)continue;
-            // Red above a same-flower water strip loses its support once it flows away.
+            // Test the original supporting material, not any lower blue in this column.
+            var originalSupport=redOriginal[tile]+Vector2Int.down;
             foreach(var block in blue)
-                if(block.CurrentState.Water && Mathf.Abs(block.CurrentState.Position.x-p.x)<.1f && block.CurrentState.Position.y<p.z)
-                {Break(tile);break;}
+            {
+                if(blueOrigins[block]!=originalSupport)continue;
+                var state=block.CurrentState;
+                if(state.Lost || (state.Water && Vector2.Distance(state.Position,cell+Vector2Int.down)>.01f))Break(tile);
+                break;
+            }
         }
     }
 

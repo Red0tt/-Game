@@ -7,7 +7,17 @@ public static class GrayRuleChecks {
   Require(sim.Cooled(new Vector2Int(0,1)),"red consumed");
   Require(Mathf.Abs(sim.TotalSpent-1)<.0001f && sim.TotalWater<.0001f,"one unit consumed");
   Require(saved.Stones.Count==1 && saved.Stones[new Vector2Int(0,1)]==new Vector2Int(0,0),"one falling solid");
+  Require(sim.TryMoveStone(new Vector2Int(0,0),new Vector2Int(1,0)),"airborne paused gray can be pushed without a catcher");
+  Require(sim.Capture().Stones[new Vector2Int(0,1)]==new Vector2Int(1,0),"airborne push preserves reaction identity");
+  sim.Restore(saved);
   sim.Step(); sim.Step(); Require(sim.Capture().Stones[new Vector2Int(0,1)]==new Vector2Int(0,-1),"lands on floor");
+  var landed=sim.Capture();
+  Require(sim.IsStoneSettled(new Vector2Int(0,-1)),"settled state recorded");
+  Require(sim.TryMoveStone(new Vector2Int(0,-1),new Vector2Int(1,-1)),"settled gray moves one cell");
+  Require(sim.Capture().Stones[new Vector2Int(0,1)]==new Vector2Int(1,-1)&&sim.TotalSpent==1,"pushing preserves reaction identity and consumed material");
+  Require(!sim.TryMoveStone(new Vector2Int(1,-1),new Vector2Int(3,-1)),"gray cannot teleport");
+  sim.Step();Require(!sim.IsStoneSettled(new Vector2Int(1,-2)),"gray resumes falling without support after push");
+  sim.Restore(landed);Require(sim.IsStoneSettled(new Vector2Int(0,-1)),"undo restores settled state");
   sim.Restore(saved); Require(sim.Capture().Stones[new Vector2Int(0,1)]==new Vector2Int(0,0),"undo position");
   Require(saved.Stones[new Vector2Int(0,1)]==new Vector2Int(0,0),"snapshot independent");
   var anchors=new Vector2Int[10];for(int i=0;i<10;i++)anchors[i]=new Vector2Int(i,6);

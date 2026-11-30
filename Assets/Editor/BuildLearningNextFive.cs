@@ -36,6 +36,8 @@ public static class BuildLearningNextFive
     {
         if(stage==7){BuildLearningSevenConflict.Build();return;}
         if(stage==8){BuildLearningEightRework.Build();return;}
+        if(stage==9){BuildLearningNineKeepRed.Build();return;}
+        if(stage==10){BuildLearningTenHandoff.Build();return;}
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var root=new GameObject($"Learning {stage:00}");var solids=new List<BoxCollider>();var floors=new HashSet<Vector2Int>();var sources=new List<PrototypeFallingBlock>();
         var stone=new Color(.63f,.59f,.68f);var paper=new Color(.91f,.87f,.75f);
@@ -56,19 +58,13 @@ public static class BuildLearningNextFive
         }
         var spawn=new Vector2Int(2,4);var exit=new Vector2Int(6,7);var anchor=new Vector2Int(0,4);int palette=0;bool flower=true;Vector2Int? preparedEnd=null;
         var extraAnchors=new Vector2Int[0];var extraEnds=new Vector2Int[0];
-        if(stage==6||stage==10)
+        if(stage==6)
         {
             var config=JsonUtility.FromJson<ChallengeFile>(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"../Design/Learning15/Revision2/ShapeChallenges.json")));
             var room=System.Array.Find(config.rooms,r=>r.stage==stage);
             spawn=new Vector2Int(room.spawn[0],room.spawn[1]);exit=new Vector2Int(room.exit[0],room.exit[1]);
             foreach(var r in room.floors)Floor(r.x0,r.x1,r.z0,r.z1);
             foreach(var r in room.solids)Solid(r.x0,r.x1,r.z0,r.z1,r.name);
-        }
-        if(stage==9)
-        {
-            spawn=new Vector2Int(2,4);exit=new Vector2Int(9,7);anchor=new Vector2Int(0,4);
-            Floor(-2,2,3,5);Floor(2,5,3,5);Floor(7,10,5,7);
-            Solid(-2,2,2,2,"First stepping bank");Solid(4,4,2,2,"Stone catch");Solid(7,10,4,4,"Raised exit bank");Solid(5,6,6,18,"Low transfer ceiling");
         }
         foreach(var cell in floors)Cube($"Floor {cell.x},{cell.y}",new Vector3(cell.x,-.1f,cell.y),new Vector3(1,.2f,1),(cell.x+cell.y)%2==0?paper:paper*.96f);
         var end=Cube("Exit · arrival only",new Vector3(exit.x,1.1f,exit.y),new Vector3(.7f,.05f,.7f),new Color(.3f,.7f,.45f));Object.DestroyImmediate(end.GetComponent<Collider>());
