@@ -8,7 +8,13 @@ public sealed class FanhuaLevelPainter : EditorWindow
     static readonly string[] Labels={"地板","固定黄块","蓝块","红刺↑","红刺↓","红刺←","红刺→","可推黄箱","翻花基部","开关","门","出口","出生点","擦除"};
     FanhuaLevelLayout layout;int brush;bool painting=true,rectangle,addFloor;Vector2 scroll;Vector2Int? dragStart,lastCell;int strokeGroup;
     [MenuItem("Fanhua/关卡画板")]
-    public static void Open(){GetWindow<FanhuaLevelPainter>("翻花关卡画板");}
+    public static void Open()
+    {
+        // Keep the palette visible when the user clicks the Scene view.
+        foreach(var old in Resources.FindObjectsOfTypeAll<FanhuaLevelPainter>())old.Close();
+        var window=CreateInstance<FanhuaLevelPainter>();window.titleContent=new GUIContent("翻花关卡画板");
+        window.minSize=new Vector2(340,520);window.ShowUtility();
+    }
     void OnEnable(){SceneView.duringSceneGui+=SceneGUI;Undo.undoRedoPerformed+=Refresh;FindLayout();}
     void OnFocus(){FindLayout();}
     void OnDisable(){SceneView.duringSceneGui-=SceneGUI;Undo.undoRedoPerformed-=Refresh;}
@@ -16,7 +22,7 @@ public sealed class FanhuaLevelPainter : EditorWindow
     void FindLayout(){if(layout==null)layout=FindObjectOfType<FanhuaLevelLayout>();}
     void OnGUI()
     {
-        scroll=EditorGUILayout.BeginScrollView(scroll);EditorGUILayout.LabelField("选材料 → 在Scene涂格子 → 应用并试玩",EditorStyles.boldLabel);
+        scroll=EditorGUILayout.BeginScrollView(scroll);EditorGUILayout.LabelField("选材料 → Scene彩色预览 → 应用后生成物体",EditorStyles.boldLabel);
         EditorGUILayout.HelpBox("编辑模式中使用。左键涂画，Shift+左键擦除，Ctrl/Cmd+Z撤回。1格=1单位；地板和材料分为两层，擦地板请选“地板”并按Shift。画板改动以“应用”为准，直接移动生成物体会在下次应用时被替换。",MessageType.Info);
         using(new EditorGUI.DisabledScope(EditorApplication.isPlaying))
         {

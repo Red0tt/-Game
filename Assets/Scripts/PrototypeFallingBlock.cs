@@ -108,7 +108,8 @@ public sealed class PrototypeFallingBlock : MonoBehaviour
 
     public bool TryPushCell(Vector3 direction, float strength, LayerMask solids, RectInt? grid)
     {
-        if(BelongsToFlower&&CurrentState.Water)return false;
+        // Flower material must move through the owning ribbon edit.
+        if(BelongsToFlower)return false;
         Vector2 target = CurrentState.Position + new Vector2(direction.x, direction.z);
         if (CurrentState.Lost || CurrentState.Plugged || strength < 1f ||
             !PrototypePushBox.TryGetPushDestination(GetComponent<BoxCollider>(), direction, solids, out bool supported) ||

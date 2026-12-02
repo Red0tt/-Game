@@ -141,10 +141,17 @@ internal sealed class PrototypeFanhua
         expansionDirection = state.Direction;
         offsets.Clear();
         if(state.Offsets!=null)foreach(var pair in state.Offsets)offsets.Add(pair.Key,pair.Value);
+        // Geometry cannot determine material count after compression or solidification.
+        // Suppress generated sources and recreate exactly the captured material list.
+        released = true;
         Build();
-        if(released) foreach(var saved in state.Blue) CreateBlue(Vector2Int.RoundToInt(saved.Position));
-        for (int i = 0; i < blue.Count; i++)
-        {blue[i].RestoreWorldPosition(state.Blue[i]);if(state.BlueOrigins!=null)blueOrigins[blue[i]]=state.BlueOrigins[i];}
+        released = state.Released;
+        for (int i = 0; i < state.Blue.Length; i++)
+        {
+            CreateBlue(Vector2Int.RoundToInt(state.Blue[i].Position));
+            blue[i].RestoreWorldPosition(state.Blue[i]);
+            if(state.BlueOrigins!=null)blueOrigins[blue[i]]=state.BlueOrigins[i];
+        }
         for (int i = 0; i < red.Count; i++)
             if (state.Filled[i])
                 Fill(red[i]);
@@ -1065,18 +1072,27 @@ internal sealed class PrototypeFanhua
         {
             if(filled.Contains(tile)||broken.Contains(tile))continue;
             var cell=redGridCells[tile];
-            bool yellow=false;
-            foreach(var support in YellowCells)if(Mathf.Abs(support.x-cell.x)+Mathf.Abs(support.y-cell.y)==1){yellow=true;break;}
-            if(yellow)continue;
-            // Test the original supporting material, not any lower blue in this column.
-            var originalSupport=redOriginal[tile]+Vector2Int.down;
-            foreach(var block in blue)
-            {
-                if(blueOrigins[block]!=originalSupport)continue;
-                var state=block.CurrentState;
-                if(state.Lost || (state.Water && Vector2.Distance(state.Position,cell+Vector2Int.down)>.01f))Break(tile);
-                break;
-            }
+            Vector2? support = null;
+            foreach(var candidate in YellowCells)
+                if(Mathf.Abs(candidate.x-cell.x)+Mathf.Abs(candidate.y-cell.y)==1)
+                {support=candidate;break;}
+            if(!support.HasValue)
+                foreach(var block in blue)
+                {
+                    var state=block.CurrentState;
+                    var delta=state.Position-(Vector2)cell;
+                    if(!state.Lost && !state.Water &&
+                        ((Mathf.Abs(delta.x)<.01f && Mathf.Abs(Mathf.Abs(delta.y)-1)<.01f) ||
+                         (Mathf.Abs(delta.y)<.01f && Mathf.Abs(Mathf.Abs(delta.x)-1)<.01f)))
+                    {support=state.Position;break;}
+                }
+            if(!support.HasValue){Break(tile);continue;}
+            // Spikes face away from the edge that actually supports them.
+            var outward=((Vector2)cell-support.Value).normalized;
+            var mesh=FanhuaPaperMesh.Spikes(outward);
+            Object.Destroy(spikeMeshes[tile]);
+            spikeMeshes[tile]=mesh;
+            tile.GetComponent<MeshFilter>().sharedMesh=mesh;
         }
     }
 

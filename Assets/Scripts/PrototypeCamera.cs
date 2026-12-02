@@ -13,6 +13,9 @@ public sealed class PrototypeCamera : MonoBehaviour
 
     [SerializeField] private Material stonework;
     [SerializeField] private float gridYaw;
+    [SerializeField] private float roomWidth;
+    public void SetRoomFocus(Vector3 value) { focus=value; }
+    public Vector3 RoomFocus => focus;
     private Transform scenery;
 
     private void Start()
@@ -63,6 +66,7 @@ public sealed class PrototypeCamera : MonoBehaviour
 
     private void LateUpdate()
     {
+        if(roomWidth>0) GetComponent<Camera>().orthographicSize=roomWidth/(2f*GetComponent<Camera>().aspect);
         bool platform = player.Mode == PlayerMode.Platform;
         if (scenery != null && scenery.gameObject.activeSelf == platform)
             scenery.gameObject.SetActive(!platform);

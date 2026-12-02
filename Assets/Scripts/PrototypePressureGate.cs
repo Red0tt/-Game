@@ -16,6 +16,13 @@ public sealed class PrototypePressureGate : MonoBehaviour
     [SerializeField] private bool requireStoneAndPaperPair=true;
     [SerializeField] private BoxCollider[] linkedDoors=new BoxCollider[0];
 
+    private bool permanentlyOpen;
+    public void KeepOpen()
+    {
+        permanentlyOpen=true;
+        SetDoorOpen(true);
+    }
+
     private static readonly int Pressed = Shader.PropertyToID("_Pressed");
     private MaterialPropertyBlock plateProperties;
 
@@ -96,6 +103,7 @@ public sealed class PrototypePressureGate : MonoBehaviour
 
     private void SetDoorOpen(bool open)
     {
+        open |= permanentlyOpen;
         door.enabled=!open;doorVisual.enabled=!open;
         foreach(var linked in linkedDoors)
         {

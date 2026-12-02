@@ -28,7 +28,7 @@ public sealed class FanhuaWorldMap : MonoBehaviour
         Cube("Western paper ridge",new Vector3(-8,-.6f,9),new Vector3(10,.4f,18),new Color(.56f,.47f,.6f));
         for(int i=0;i<entries.Length;i++)
         {
-            bool solved=PlayerPrefs.GetInt("Fanhua.Completed.Route0"+(i+1),0)==1;
+            bool solved=i==0 && Application.CanStreamedLevelBeLoaded("FanhuaTeachingScroll") ? PlayerPrefs.GetInt("Fanhua.TeachingScroll.Completed",0)==1 : i==1 && Application.CanStreamedLevelBeLoaded("Petal01_A") ? FanhuaExplorationProgress.Current.complete : PlayerPrefs.GetInt("Fanhua.Completed.Route0"+(i+1),0)==1;
             var center=entries[i];Cube("Entrance · "+Names[i],new Vector3(center.x,.08f,center.y),new Vector3(1.3f,.16f,1.3f),solved?new Color(.9f,.7f,.2f):new Color(.48f,.7f,.52f));
             // Different silhouettes: arch, basin, tall folded tower.
             for(int side=-1;side<=1;side+=2)Cube("Paper portal pillar",new Vector3(center.x+side*1.6f,.8f,center.y+1),new Vector3(.3f,1.6f,.3f),new Color(.83f,.7f,.72f));
@@ -53,12 +53,12 @@ public sealed class FanhuaWorldMap : MonoBehaviour
         }
         if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space))
             for(int i=0;i<entries.Length;i++)if((entries[i]-position).sqrMagnitude<=2)
-            {PlayerPrefs.SetInt("Fanhua.MapX",position.x);PlayerPrefs.SetInt("Fanhua.MapZ",position.y);PlayerPrefs.Save();SceneManager.LoadScene(Rooms[i]);break;}
+            {PlayerPrefs.SetInt("Fanhua.MapX",position.x);PlayerPrefs.SetInt("Fanhua.MapZ",position.y);PlayerPrefs.Save();string target=i==0 && Application.CanStreamedLevelBeLoaded("FanhuaTeachingScroll") ? "FanhuaTeachingScroll" : i==1 && Application.CanStreamedLevelBeLoaded("Petal01_A") ? FanhuaExplorationProgress.Current.room : Rooms[i];SceneManager.LoadScene(target);break;}
     }
     private void OnGUI()
     {
         if(style==null)return;GUI.Label(new Rect(0,12,Screen.width,32),"纸花群岛 · WASD沿路探索 · 走近门廊Enter进入 · Esc返回原地",style);
-        for(int i=0;i<entries.Length;i++){var p=Camera.main.WorldToScreenPoint(new Vector3(entries[i].x,0,entries[i].y));GUI.Label(new Rect(p.x-110,Screen.height-p.y+20,220,30),(i+1)+"  "+Names[i],style);}
+        for(int i=0;i<entries.Length;i++){var p=Camera.main.WorldToScreenPoint(new Vector3(entries[i].x,0,entries[i].y));GUI.Label(new Rect(p.x-110,Screen.height-p.y+20,220,30),(i+1)+"  "+(i==0 && Application.CanStreamedLevelBeLoaded("FanhuaTeachingScroll") ? "连续教学 · 跨屏" : i==1 && Application.CanStreamedLevelBeLoaded("Petal01_A") ? "寻钥花瓣 · 连续探索" : Names[i]),style);}
     }
     private void OnDestroy(){if(font!=null)Destroy(font);foreach(var mat in materials)Destroy(mat);if(avatar!=null)Destroy(avatar.gameObject);}
 }

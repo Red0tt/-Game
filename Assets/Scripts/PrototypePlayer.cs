@@ -117,6 +117,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void Start()
     {
+        teachingRegion = GetComponent<FanhuaTeachingRegion>();
         waterLevel = GetComponent<PrototypeWaterLevel>();
         body = GetComponent<Rigidbody>();
         capsule = GetComponent<CapsuleCollider>();
@@ -166,6 +167,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void Update()
     {
+        if(roomTransitionLocked) return;
         if (levelComplete && Input.GetKeyDown(KeyCode.Return) && NextLevelIndex >= 0)
         {
             SceneManager.LoadScene(NextLevelIndex);
@@ -201,10 +203,12 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if(roomTransitionLocked) return;
         if (Mode == PlayerMode.Platform)
         {
             if (waterLevel != null && !levelComplete && !undoRequested && !resetRequested){waterLevel.Advance(Time.fixedDeltaTime, flowers);RefreshGates();}
             CopyPlatformPosition();
+            if(teachingRegion!=null && teachingRegion.TryCrossPlatformBoundary()) return;
             FinishPlatformStep();
         }
 
@@ -352,6 +356,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
     private void RespawnAfterFailure()
     {
         // Undo still targets the action that led to the failure.
+        history.Push(CaptureState());
         RestoreState(initialState);
     }
 
@@ -620,6 +625,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
                 PrototypeFanhua.SyncFallingBlock(block, flowers, bottomEdge);
             foreach (PrototypeFallingBlock block in fallingBlocks)
                 PrototypeFanhua.SyncFallingBlock(block, flowers, bottomEdge);
+            foreach (var flower in flowers) flower.ResolveUnsupportedRed();
         }
     }
 
@@ -668,6 +674,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         nextGridStep = Time.fixedTime + gridStepInterval;
 
         Vector3 position = body.position;
+        if(teachingRegion!=null && teachingRegion.TryCrossGridBoundary(position,direction)) return;
         if(Input.GetKey(KeyCode.E))
         {
             var playerCell=Vector2Int.RoundToInt(new Vector2(position.x,position.z));
@@ -736,7 +743,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
         ActionKind kind = pulls ? ActionKind.Pull :
             box == null && falling == null ? ActionKind.GridWalk : ActionKind.Push;
-        bool startsAction = kind != activeAction || box != activePushBox ||
+        bool startsAction = Mode == PlayerMode.Grid || kind != activeAction || box != activePushBox ||
             falling != activeFallingPush || direction != activeGridDirection || detach;
         Snapshot before = startsAction ? CaptureState() : null;
         if ((box != null && !box.TryPushCell(direction, pushStrength, groundLayers)) ||
@@ -1048,6 +1055,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void OnGUI()
     {
+        if (GetComponentInParent<FanhuaExplorationRoom>() != null || teachingRegion != null) return;
         if (completeTitle == null)
             InitializeHudStyles();
 

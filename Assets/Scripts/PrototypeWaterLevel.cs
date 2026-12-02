@@ -41,7 +41,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     private void Start()
     {
         // Learning rooms use one green exit; hide the legacy sandbox return marker.
-        if(GetComponent<LearningFiveNavigation>()!=null)return;
+        if(GetComponent<LearningFiveNavigation>()!=null || GetComponent<FanhuaTeachingRegion>()!=null)return;
         marker=new GameObject("Unit02 · safe return shore"); marker.transform.SetParent(transform.parent,false);
         markerMaterial=new Material(Shader.Find("Standard")); markerMaterial.color=new Color(.15f,.75f,.5f);
         var center=new Vector3(returnShore.x,.025f,returnShore.y+.5f);
@@ -348,6 +348,11 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             hintFont=PrototypePlayer.CreateChineseHudFont(16);
             hintStyle=new GUIStyle(GUI.skin.label){font=hintFont,fontSize=16,alignment=TextAnchor.MiddleCenter};
             hintStyle.normal.textColor=PrototypePlayer.HudInk;
+        }
+        if(GetComponent<FanhuaTeachingRegion>()!=null)
+        {
+            if(Time.unscaledTime<hintUntil)GUI.Label(new Rect(0,108,Screen.width,26),message,hintStyle);
+            return;
         }
         if(GetComponent<LearningFiveNavigation>()!=null)
         {
