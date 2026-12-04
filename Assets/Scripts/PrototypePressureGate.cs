@@ -28,6 +28,7 @@ public sealed class PrototypePressureGate : MonoBehaviour
 
     public bool PaperPressed { get; private set; }
     public bool StonePressed { get; private set; }
+    internal bool OwnsDoor(BoxCollider shape) => door == shape || System.Array.IndexOf(linkedDoors, shape) >= 0;
     public bool IsOpen => !door.enabled;
 
     internal void Refresh(PrototypePushBox[] boxes, PrototypeFanhua[] flowers)

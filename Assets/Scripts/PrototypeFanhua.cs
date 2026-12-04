@@ -15,9 +15,9 @@ internal sealed class PrototypeFanhua
         public Vector2Int Direction;
         public PrototypeFallingBlock.State[] Blue;
         public Vector2Int[] BlueOrigins;
-        public bool[] Filled;
+        public HashSet<Vector2Int> Filled;
         public Dictionary<int,int> Offsets;
-        public bool[] Broken;
+        public HashSet<Vector2Int> Broken;
     }
 
     private readonly Vector2Int anchor;
@@ -57,9 +57,11 @@ internal sealed class PrototypeFanhua
     private bool alternatePalette;
     private int paletteMode;
 
+
     public PrototypeFanhua(Transform world, Transform platform, Material material,
-        Vector2Int anchor, RectInt grid)
+        Vector2Int anchor, RectInt grid, bool waterRules)
     {
+        WaterRules = waterRules;
         this.world = world;
         this.platform = platform;
         this.material = material;
@@ -80,9 +82,9 @@ internal sealed class PrototypeFanhua
             Direction = expansionDirection,
             Blue = blue.ConvertAll(block => block.CurrentState).ToArray(),
             BlueOrigins=blue.ConvertAll(block=>blueOrigins[block]).ToArray(),
-            Filled = red.ConvertAll(tile => filled.Contains(tile)).ToArray(),
+            Filled = new HashSet<Vector2Int>(System.Linq.Enumerable.Select(filled, tile => redOriginal[tile])),
             Offsets = new Dictionary<int,int>(offsets),
-            Broken = red.ConvertAll(tile => broken.Contains(tile)).ToArray()
+            Broken = new HashSet<Vector2Int>(System.Linq.Enumerable.Select(broken, tile => redOriginal[tile]))
         };
     }
 
@@ -102,7 +104,7 @@ internal sealed class PrototypeFanhua
             if(redGridCells[tile]==cell && !filled.Contains(tile)) Fill(tile);
     }
     public IEnumerable<Vector2Int> BrokenFireCells {get {foreach(var tile in broken)yield return redGridCells[tile];}}
-    public bool WaterRules => world!=null && world.GetComponentInChildren<PrototypeWaterLevel>() != null;
+    public bool WaterRules { get; }
     public RectInt Grid => grid;
     public IReadOnlyList<PrototypeFallingBlock> BlueBlocks => blue;
     public int Axis => expansionDirection==Vector2Int.zero ? 0 : expansionDirection.x!=0?1:2;
@@ -152,10 +154,13 @@ internal sealed class PrototypeFanhua
             blue[i].RestoreWorldPosition(state.Blue[i]);
             if(state.BlueOrigins!=null)blueOrigins[blue[i]]=state.BlueOrigins[i];
         }
-        for (int i = 0; i < red.Count; i++)
-            if (state.Filled[i])
-                Fill(red[i]);
-        for(int i=0;i<red.Count;i++)if(state.Broken!=null && state.Broken[i])Break(red[i]);
+        // Red material identity survives changes in list count and generation order.
+        foreach (var tile in red)
+        {
+            var original = redOriginal[tile];
+            if (state.Filled != null && state.Filled.Contains(original)) Fill(tile);
+            if (state.Broken != null && state.Broken.Contains(original)) Break(tile);
+        }
     }
 
     public bool CanSetEnd(Vector2Int target, LayerMask solids, Collider pullingPlayer)
@@ -351,9 +356,12 @@ internal sealed class PrototypeFanhua
         return direction.y<0&&mate.x==anchor.x+1;
 
     }
+    private bool FallsAsLeftColumn(PrototypeFallingBlock block) =>
+        Axis == 2 && blueOrigins[block].x == anchor.x;
+
     private bool IsBondedBlue(PrototypeFallingBlock block)
     {
-        if(!HasYellowPartner(block))return false;
+        if(FallsAsLeftColumn(block) || !HasYellowPartner(block))return false;
         var original=blueOrigins[block];int station=Axis==1?original.x:original.y;
         return Vector2.Distance(block.CurrentState.Position,original+(Axis==1?Vector2Int.up:Vector2Int.right)*OffsetAt(station))<.01f;
     }
@@ -469,7 +477,7 @@ internal sealed class PrototypeFanhua
         {
             var chain=new List<PrototypeFallingBlock>(blue);chain.Sort((a,b)=>(Axis==1?blueOrigins[a].x:blueOrigins[a].y).CompareTo(Axis==1?blueOrigins[b].x:blueOrigins[b].y));
             for(int i=1;i<chain.Count;i++)
-            {if(!chain[i-1].CurrentState.Lost&&!chain[i].CurrentState.Lost)yield return new KeyValuePair<PrototypeFallingBlock,PrototypeFallingBlock>(chain[i-1],chain[i]);}
+            {if(!FallsAsLeftColumn(chain[i]) && !chain[i-1].CurrentState.Lost&&!chain[i].CurrentState.Lost)yield return new KeyValuePair<PrototypeFallingBlock,PrototypeFallingBlock>(chain[i-1],chain[i]);}
         }
     }
 
@@ -699,6 +707,9 @@ internal sealed class PrototypeFanhua
         {
             bool folded = Axis==0;
             GameObject wall = Tile(cell, folded && alternatePalette ? new Color(0.63f, 0.50f, 0.67f) : new Color(0.77f, 0.67f, 0.78f));
+            // Expanded walls are collision proxies, never visible paper.
+            // Hide immediately: Restore builds these before it publishes the mode.
+            wall.GetComponent<Renderer>().enabled = folded;
             if(!folded)
             {
                 if(paperMesh==null)paperMesh=FanhuaPaperMesh.Pleats();

@@ -31,7 +31,7 @@ EditorSceneManager.OpenScene("Assets/Level/try/Connected01.unity");SessionState.
   if(stage>=4)
   {
     foreach(var block in UnityEngine.Object.FindObjectsOfType<PrototypeFallingBlock>())
-        if(!block.CanHangInGrid&&!block.TryPushCell(Vector3.right,2,(LayerMask)1,new RectInt(-7,0,22,13)))throw new Exception("source cannot be pushed");
+        if(!block.CanHangInGrid&&block.TryPushCell(Vector3.right,2,(LayerMask)1,new RectInt(-7,0,22,13)))throw new Exception("standalone blue source moved under a push");
     typeof(PrototypePlayer).GetMethod("SetMode",flags).Invoke(player,new object[]{PlayerMode.Platform});
     var water=player.GetComponent<PrototypeWaterLevel>();
     for(int i=0;i<200;i++)typeof(PrototypeWaterLevel).GetMethod("Advance",flags).Invoke(water,new object[]{.06f,flowers});

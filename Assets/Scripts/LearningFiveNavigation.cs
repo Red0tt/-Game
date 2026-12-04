@@ -9,6 +9,7 @@ public sealed class LearningFiveNavigation : MonoBehaviour
     static readonly string[] Titles={"换一个方向","纸能碰到远处","路由自己铺","绕过纸背","落下的灰石","两次折返","先保住运输线","借路改路","先别消掉它","交出支撑"};
     void OnGUI()
     {
+        if (CampaignFlow.Instance != null && CampaignFlow.Instance.Room > 0) return;
         GUI.enabled=true;
         if(font==null){font=PrototypePlayer.CreateChineseHudFont(18);label=new GUIStyle(GUI.skin.label){font=font,fontSize=18,alignment=TextAnchor.MiddleCenter,richText=true};button=new GUIStyle(GUI.skin.button){font=font,fontSize=16};label.normal.textColor=new Color(.15f,.13f,.2f);}
         GUI.Label(new Rect(0,Screen.height-83,Screen.width,28),$"关卡验收 · {stage:00} {Titles[Mathf.Clamp(stage-1,0,Titles.Length-1)]}",label);

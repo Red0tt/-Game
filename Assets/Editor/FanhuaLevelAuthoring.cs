@@ -39,7 +39,7 @@ public static class FanhuaLevelAuthoring
         var old=layout.transform.Find(GeneratedName);if(old!=null){if(recordUndo)Undo.DestroyObjectImmediate(old.gameObject);else UnityEngine.Object.DestroyImmediate(old.gameObject);}
         var generated=new GameObject(GeneratedName);generated.transform.SetParent(layout.transform,false);
         var solids=new List<BoxCollider>();var sources=new List<PrototypeFallingBlock>();var plates=new List<Transform>();var doors=new List<BoxCollider>();var flowers=new List<Vector2Int>();Transform exit=null;
-        var materials=new Dictionary<Color,Material>();var yellow=new Color(.96f,.78f,.32f);var beige=new Color(.91f,.87f,.75f);var blue=new Color(.24f,.49f,.81f);var green=new Color(.3f,.7f,.45f);
+        var materials=new Dictionary<Color,Material>();var yellow=new Color(.96f,.78f,.32f);var beige=Color.white;var blue=new Color(.24f,.49f,.81f);var green=new Color(.3f,.7f,.45f);
         GameObject Cube(string name,Vector2Int at,float height,Vector3 size,Color color)
         {
             var o=GameObject.CreatePrimitive(PrimitiveType.Cube);o.name=$"{name} {at.x},{at.y}";o.transform.SetParent(generated.transform);o.transform.position=new Vector3(at.x,height,at.y);o.transform.localScale=size;
@@ -51,7 +51,7 @@ public static class FanhuaLevelAuthoring
             switch(cell.kind)
             {
                 case FanhuaCellKind.Floor:Cube("Floor",at,-.1f,new Vector3(1,.2f,1),(at.x+at.y)%2==0?beige:beige*.96f);break;
-                case FanhuaCellKind.Yellow:solids.Add(Cube("Yellow wall",at,.5f,Vector3.one,yellow).GetComponent<BoxCollider>());break;
+                case FanhuaCellKind.Yellow:solids.Add(Cube("Fixed wall",at,.5f,Vector3.one,yellow).GetComponent<BoxCollider>());break;
                 case FanhuaCellKind.Blue:
                     var b=Cube("Blue",at,.5f,new Vector3(.96f,1,.96f),blue).AddComponent<PrototypeFallingBlock>();b.EnterableBlue=true;sources.Add(b);break;
                 case FanhuaCellKind.RedUp:case FanhuaCellKind.RedDown:case FanhuaCellKind.RedLeft:case FanhuaCellKind.RedRight:
@@ -59,7 +59,7 @@ public static class FanhuaLevelAuthoring
                     Vector2 direction=cell.kind==FanhuaCellKind.RedDown?Vector2.down:cell.kind==FanhuaCellKind.RedLeft?Vector2.left:cell.kind==FanhuaCellKind.RedRight?Vector2.right:Vector2.up;
                     var fs=new SerializedObject(fire);fs.FindProperty("spikeDirection").vector2Value=direction;fs.ApplyModifiedPropertiesWithoutUndo();break;
                 case FanhuaCellKind.PushYellow:
-                    o=Cube("Pushable yellow",at,.5f,new Vector3(.96f,1,.96f),yellow);o.AddComponent<Rigidbody>().isKinematic=true;o.AddComponent<PrototypePushBox>();break;
+                    o=Cube("Gray push block",at,.5f,new Vector3(.96f,1,.96f),Color.gray);o.AddComponent<Rigidbody>().isKinematic=true;o.AddComponent<PrototypePushBox>();break;
                 case FanhuaCellKind.Switch:
                     o=Cube("Material switch",at,.025f,new Vector3(.8f,.05f,.8f),new Color(.04f,.33f,.28f));UnityEngine.Object.DestroyImmediate(o.GetComponent<Collider>());plates.Add(o.transform);break;
                 case FanhuaCellKind.Door:var d=Cube("Green door",at,.5f,Vector3.one,green).GetComponent<BoxCollider>();doors.Add(d);solids.Add(d);break;

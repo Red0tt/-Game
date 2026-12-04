@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class FanhuaLevelPainter : EditorWindow
 {
-    static readonly string[] Labels={"地板","固定黄块","蓝块","红刺↑","红刺↓","红刺←","红刺→","可推黄箱","翻花基部","开关","门","出口","出生点","擦除"};
+    static readonly string[] Labels={"地板","固定黄块","蓝块","红刺↑","红刺↓","红刺←","红刺→","可推灰箱","翻花基部","开关","门","出口","出生点","擦除"};
     FanhuaLevelLayout layout;int brush;bool painting=true,rectangle,addFloor;Vector2 scroll;Vector2Int? dragStart,lastCell;int strokeGroup;
     [MenuItem("Fanhua/关卡画板")]
     public static void Open()
@@ -127,7 +127,8 @@ public sealed class FanhuaLevelPainter : EditorWindow
     }
     static Color ColorFor(FanhuaCellKind kind)
     {
-        if(kind==FanhuaCellKind.Floor)return new Color(.8f,.8f,.7f);
+        if(kind==FanhuaCellKind.Floor)return Color.white;
+        if(kind==FanhuaCellKind.PushYellow)return Color.gray;
         if(kind==FanhuaCellKind.Blue)return Color.blue;
         if(kind>=FanhuaCellKind.RedUp&&kind<=FanhuaCellKind.RedRight)return Color.red;
         if(kind==FanhuaCellKind.Flower||kind==FanhuaCellKind.Spawn)return new Color(.6f,.3f,.8f);

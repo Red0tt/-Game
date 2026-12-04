@@ -45,6 +45,12 @@ public sealed class FanhuaWorldMap : MonoBehaviour
     }
     private void Update()
     {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            PrototypeStartMenu.DemoPage = true;
+            SceneManager.LoadScene("StartMenu");
+            return;
+        }
         var input=new Vector2Int((int)Input.GetAxisRaw("Horizontal"),(int)Input.GetAxisRaw("Vertical"));
         if(Time.time>=nextMove&&input!=Vector2Int.zero)
         {

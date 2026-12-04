@@ -4,6 +4,7 @@ using UnityEngine;
 // Unit 02 only: finite-volume 2D fluid. Absence of this component selects legacy rules.
 public sealed class PrototypeWaterLevel : MonoBehaviour
 {
+    internal bool fluidOnly;
     public BoxCollider gate;
     public Renderer gateVisual;
     public Vector2 switchPosition = new Vector2(5,3);
@@ -41,7 +42,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     private void Start()
     {
         // Learning rooms use one green exit; hide the legacy sandbox return marker.
-        if(GetComponent<LearningFiveNavigation>()!=null || GetComponent<FanhuaTeachingRegion>()!=null)return;
+        if(fluidOnly || GetComponent<LearningFiveNavigation>()!=null || GetComponent<FanhuaTeachingRegion>()!=null)return;
         marker=new GameObject("Unit02 · safe return shore"); marker.transform.SetParent(transform.parent,false);
         markerMaterial=new Material(Shader.Find("Standard")); markerMaterial.color=new Color(.15f,.75f,.5f);
         var center=new Vector3(returnShore.x,.025f,returnShore.y+.5f);
@@ -87,7 +88,9 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     private void Bind(PrototypeFanhua[] activeFlowers)
     {
         flowers=activeFlowers;
-        sources.Clear(); sources.AddRange(player.WaterSceneBlocks);
+        sources.Clear();
+        foreach (var block in player.WaterSceneBlocks)
+            if (!block.StartsGray) sources.Add(block);
         foreach(var flower in flowers) sources.AddRange(flower.BlueBlocks);
         if(simulation==null)
         {
@@ -223,7 +226,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         }
         RenderPools();
         RenderSources();
-        if(!SwitchOpen && Wet(body.position) && Vector2.Distance(body.position,switchPosition)<.45f)
+        if(!fluidOnly && !SwitchOpen && Wet(body.position) && Vector2.Distance(body.position,switchPosition)<.45f)
         { SwitchOpen=true; ApplyGate(); }
     }
     private void ApplyGate()
@@ -295,6 +298,27 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         if(waterView!=null)waterView.SetActive(pools.Count>0);
         foreach(var preview in sourcePreviews) preview.gameObject.SetActive(false);
     }
+    internal void SupportFloatingBox(BoxCollider2D shape, float lastCenterY, float fallGravity = 1f)
+    {
+        var box = shape.attachedRigidbody;
+        Vector2 center = box.position;
+        float halfHeight = shape.size.y * .5f;
+        float bottom = center.y - halfHeight;
+        float previousBottom = lastCenterY - halfHeight;
+        float surface = float.NegativeInfinity;
+        foreach (var pool in pools)
+        {
+            if (center.x < pool.xMin || center.x >= pool.xMax) continue;
+            if (previousBottom >= pool.yMax - .025f && bottom <= pool.yMax + .01f)
+                surface = Mathf.Max(surface, pool.yMax);
+        }
+        bool floating = !float.IsNegativeInfinity(surface) && box.velocity.y <= 0f;
+        box.gravityScale = floating ? 0f : fallGravity;
+        if (!floating) return;
+        box.position = new Vector2(center.x, surface + halfHeight);
+        box.velocity = Vector2.zero;
+    }
+
     private bool Wet(Vector2 point)
     {
         foreach(var pool in pools)if(pool.Contains(point))return true;
@@ -354,7 +378,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             if(Time.unscaledTime<hintUntil)GUI.Label(new Rect(0,108,Screen.width,26),message,hintStyle);
             return;
         }
-        if(GetComponent<LearningFiveNavigation>()!=null)
+        if(fluidOnly || GetComponent<LearningFiveNavigation>()!=null)
         {
             if(Time.unscaledTime<hintUntil)GUI.Label(new Rect(0,100,Screen.width,26),message,hintStyle);
             return;

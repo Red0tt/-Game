@@ -15,6 +15,9 @@ public sealed class PrototypeFallingBlock : MonoBehaviour
 
     [SerializeField, Min(0f)] private float gravityScale = 1f;
 
+    [SerializeField] private bool startsGray;
+    public bool StartsGray => startsGray;
+
     private Rigidbody2D footprint;
     private float worldHeight;
     private float platformHalfHeight;
@@ -23,7 +26,8 @@ public sealed class PrototypeFallingBlock : MonoBehaviour
     private bool usesWaterViews;
     private bool waterView;
     public State CurrentState { get; private set; }
-    public bool CanHangInGrid { get; private set; }
+    private bool hangsWhenBlue;
+    public bool CanHangInGrid => hangsWhenBlue || CurrentState.Gray || CurrentState.Plugged;
     public bool HideSolidInGrid { get; set; }
     public bool EnterableBlue {get;set;}
     public bool BelongsToFlower {get;set;}
@@ -32,9 +36,9 @@ public sealed class PrototypeFallingBlock : MonoBehaviour
     {
         // The level places each block as a centered, axis-aligned box.
         BoxCollider shape = GetComponent<BoxCollider>();
-        CanHangInGrid = canHangInGrid;
+        hangsWhenBlue = canHangInGrid;
         worldHeight = transform.position.y;
-        CurrentState = new State { Position = new Vector2(transform.position.x, transform.position.z) };
+        CurrentState = new State { Position = new Vector2(transform.position.x, transform.position.z), Gray = startsGray };
 
         var proxy = new GameObject(name + " footprint");
         proxy.transform.SetParent(parent);
@@ -47,6 +51,12 @@ public sealed class PrototypeFallingBlock : MonoBehaviour
         Vector3 size = Vector3.Scale(shape.size, transform.lossyScale);
         platformHalfHeight = size.z * 0.5f;
         projectedShape.size = new Vector2(size.x, size.z);
+    }
+
+    internal void SyncFloatingStone(PrototypeWaterLevel water)
+    {
+        water.SupportFloatingBox(footprint.GetComponent<BoxCollider2D>(), CurrentState.Position.y, gravityScale);
+        SyncFromPhysics();
     }
 
     public void SyncFromPhysics()
@@ -109,9 +119,9 @@ public sealed class PrototypeFallingBlock : MonoBehaviour
     public bool TryPushCell(Vector3 direction, float strength, LayerMask solids, RectInt? grid)
     {
         // Flower material must move through the owning ribbon edit.
-        if(BelongsToFlower)return false;
+        if (BelongsToFlower || (!CurrentState.Gray && !CurrentState.Plugged)) return false;
         Vector2 target = CurrentState.Position + new Vector2(direction.x, direction.z);
-        if (CurrentState.Lost || CurrentState.Plugged || strength < 1f ||
+        if (CurrentState.Lost || strength < 1f ||
             !PrototypePushBox.TryGetPushDestination(GetComponent<BoxCollider>(), direction, solids, out bool supported) ||
             (!supported && !CanHangInGrid) ||
             (grid.HasValue && !grid.Value.Contains(Vector2Int.RoundToInt(target))))

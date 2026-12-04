@@ -66,6 +66,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         public Vector3 Position;
         public Vector2 PlatformVelocity;
         public Vector3[] BoxPositions;
+        public Vector2[] BoxVelocities;
         public PrototypeFallingBlock.State[] FallingBlocks;
         public PrototypeFanhua.State[] Fanhua;
         public int PullFlower;
@@ -119,6 +120,11 @@ public sealed partial class PrototypePlayer : MonoBehaviour
     {
         teachingRegion = GetComponent<FanhuaTeachingRegion>();
         waterLevel = GetComponent<PrototypeWaterLevel>();
+        if (waterLevel == null && (enableFanhuaTest || System.Array.Exists(fallingBlocks, block => block != null && !block.StartsGray)))
+        {
+            waterLevel = gameObject.AddComponent<PrototypeWaterLevel>();
+            waterLevel.fluidOnly = true;
+        }
         body = GetComponent<Rigidbody>();
         capsule = GetComponent<CapsuleCollider>();
         spawnPosition = body.position;
@@ -126,6 +132,16 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         if(authoredLayout!=null)authoredLayout.CollectSceneMaterials(out platformSolids,out fallingBlocks);
         FitCapsuleVisual();
         boxes = FindObjectsOfType<PrototypePushBox>();
+        var paperMaterial = Resources.Load<Material>("CampaignPaper");
+        foreach (var solid in platformSolids)
+        {
+            if (solid == null || solid.GetComponent<PrototypePressureGate>() != null ||
+                solid.GetComponent<PrototypePushBox>() != null || solid.GetComponent<PrototypeFallingBlock>() != null ||
+                solid.GetComponent<Unit02FireTile>() != null || System.Array.Exists(gates, gate => gate != null && gate.OwnsDoor(solid))) continue;
+            StyleBlock(solid, paperMaterial, new Color(.96f,.78f,.32f), 0);
+        }
+        foreach (var box in boxes) StyleBlock(box, paperMaterial, Color.gray, 0);
+        foreach (var block in fallingBlocks) StyleBlock(block, paperMaterial, block.StartsGray ? Color.gray : new Color(.24f,.49f,.81f), block.StartsGray ? 0 : 1);
         body.isKinematic = true;
         body.useGravity = false;
         body.interpolation = RigidbodyInterpolation.None;
@@ -135,18 +151,9 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         {
             flowers = new PrototypeFanhua[1 + additionalFanhuaAnchors.Length];
             var grid = new RectInt(fanhuaGridOrigin, fanhuaGridSize);
-            var material = GetComponentInChildren<Renderer>()?.sharedMaterial;
-            foreach (var renderer in GetComponentsInChildren<Renderer>())
-            {
-                if (renderer.sharedMaterial != null && renderer.sharedMaterial.HasProperty("_Mark"))
-                {
-                    material = renderer.sharedMaterial;
-                    break;
-                }
-            }
             for (int i = 0; i < flowers.Length; i++)
                 flowers[i] = new PrototypeFanhua(transform.parent, platformPhysics.transform,
-                    material, i == 0 ? fanhuaAnchor : additionalFanhuaAnchors[i - 1], grid);
+                    paperMaterial, i == 0 ? fanhuaAnchor : additionalFanhuaAnchors[i - 1], grid, waterLevel != null);
         }
         foreach(var flower in flowers)for(int palette=0;palette<initialFanhuaPalette;palette++)flower.TogglePalette();
         gridBounds = fanhua != null ? fanhua.Grid : FindSceneGridBounds();
@@ -155,10 +162,25 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         levelEnteredAt = Time.unscaledTime;
     }
 
+    private static void StyleBlock(Component block, Material paper, Color color, float mark)
+    {
+        if (block == null || !block.TryGetComponent<Renderer>(out var visual)) return;
+        var properties = new MaterialPropertyBlock();
+        visual.GetPropertyBlock(properties);
+        properties.SetColor("_Color", color);
+        properties.SetFloat("_Mark", mark);
+        visual.sharedMaterial = paper;
+        visual.SetPropertyBlock(properties);
+    }
+
     private int NextLevelIndex
     {
         get
         {
+            var campaign = CampaignFlow.Instance;
+            if (campaign != null && campaign.Room > 0)
+                return campaign.Room + 1 < CampaignFlow.Paths.Length
+                    ? SceneUtility.GetBuildIndexByScenePath(CampaignFlow.Paths[campaign.Room + 1]) : -1;
             int current = SceneManager.GetActiveScene().buildIndex;
             return current >= 0 && current + 1 < SceneManager.sceneCountInBuildSettings
                 ? current + 1 : -1;
@@ -168,6 +190,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
     private void Update()
     {
         if(roomTransitionLocked) return;
+        if (CampaignFlow.Instance != null && CampaignFlow.Instance.Moving) return;
         if (levelComplete && Input.GetKeyDown(KeyCode.Return) && NextLevelIndex >= 0)
         {
             SceneManager.LoadScene(NextLevelIndex);
@@ -203,9 +226,16 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (CampaignFlow.Instance != null && CampaignFlow.Instance.Moving) return;
         if(roomTransitionLocked) return;
         if (Mode == PlayerMode.Platform)
         {
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                if (waterLevel != null) waterLevel.SupportFloatingBox(projectedBoxes[i], boxes[i].Position.z);
+                Vector2 at = projectedBoxes[i].attachedRigidbody.position;
+                boxes[i].Position = new Vector3(at.x, boxes[i].Position.y, at.y);
+            }
             if (waterLevel != null && !levelComplete && !undoRequested && !resetRequested){waterLevel.Advance(Time.fixedDeltaTime, flowers);RefreshGates();}
             CopyPlatformPosition();
             if(teachingRegion!=null && teachingRegion.TryCrossPlatformBoundary()) return;
@@ -290,6 +320,22 @@ public sealed partial class PrototypePlayer : MonoBehaviour
                 }
             }
             EndAction();
+            if (nextMode == PlayerMode.Platform)
+            {
+                foreach (var box in boxes)
+                {
+                    Vector3 at = box.Position;
+                    box.Position = new Vector3(Mathf.Round(at.x), at.y, Mathf.Round(at.z));
+                }
+                foreach (var block in fallingBlocks)
+                {
+                    var state = block.CurrentState;
+                    if (!state.Gray || state.Lost) continue;
+                    state.Position = Vector2Int.RoundToInt(state.Position);
+                    block.RestoreWorldPosition(state);
+                }
+                Physics.SyncTransforms();
+            }
             SetMode(nextMode);
             bool entryValid = true;
             if (nextMode == PlayerMode.Grid)
@@ -355,8 +401,9 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void RespawnAfterFailure()
     {
-        // Undo still targets the action that led to the failure.
-        history.Push(CaptureState());
+        // Preserve action history, but never record the fatal frame. Restoring that
+        // frame would immediately die again and put the same snapshot back on top.
+        // The next undo restores the state before the action that caused the death.
         RestoreState(initialState);
     }
 
@@ -368,7 +415,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         for (int i = 0; i < platformSolids.Length; i++)
         {
             BoxCollider solid = platformSolids[i];
-            if (solid == null)
+            if (solid == null || solid.GetComponent<PrototypePushBox>() != null)
                 continue;
             var projection = new GameObject(solid.name + " footprint");
             projection.transform.SetParent(platformPhysics.transform);
@@ -384,6 +431,10 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             var projection = new GameObject(boxes[i].name + " footprint");
             projection.transform.SetParent(platformPhysics.transform);
             projectedBoxes[i] = projection.AddComponent<BoxCollider2D>();
+            var stone = projection.AddComponent<Rigidbody2D>();
+            stone.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
+            stone.mass = 100;
+            stone.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         }
 
         foreach (PrototypeFallingBlock block in fallingBlocks)
@@ -417,6 +468,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             Position = body.position,
             PlatformVelocity = Mode == PlayerMode.Platform ? platformBody.velocity : Vector2.zero,
             BoxPositions = new Vector3[boxes.Length],
+            BoxVelocities = new Vector2[boxes.Length],
             Fanhua = System.Array.ConvertAll(flowers, flower => flower.Capture()),
             PullFlower = pullFlower,
             PullDirection = pullDirection,
@@ -428,7 +480,10 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             LevelComplete = levelComplete
         };
         for (int i = 0; i < boxes.Length; i++)
+        {
             state.BoxPositions[i] = boxes[i].Position;
+            state.BoxVelocities[i] = projectedBoxes[i].attachedRigidbody.velocity;
+        }
         for (int i = 0; i < fallingBlocks.Length; i++)
             state.FallingBlocks[i] = fallingBlocks[i].CurrentState;
         return state;
@@ -483,6 +538,8 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         if (state.Mode == PlayerMode.Platform)
         {
             platformBody.velocity = state.PlatformVelocity;
+            for (int i = 0; i < boxes.Length; i++)
+                projectedBoxes[i].attachedRigidbody.velocity = state.BoxVelocities[i];
             if (levelComplete)
                 StopPlatformPhysics();
         }
@@ -502,6 +559,8 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         EndAction();
         history.Push(CaptureState());
         levelComplete = true;
+        var campaign = CampaignFlow.Instance;
+        if (campaign != null && campaign.Room > 0) campaign.Travel(1);
         if(gameObject.scene.name.StartsWith("Route")){PlayerPrefs.SetInt("Fanhua.Completed."+gameObject.scene.name,1);PlayerPrefs.Save();}
         switchRequested = jumpRequested = false;
         if (Mode == PlayerMode.Platform)
@@ -618,7 +677,17 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         body.position = new Vector3(position.x, spawnPosition.y, position.y);
         if (!levelComplete)
         {
-            if (waterLevel != null) { waterLevel.Step(platformBody, flowers); return; }
+            if (waterLevel != null)
+            {
+                waterLevel.Step(platformBody, flowers);
+                foreach (var block in fallingBlocks)
+                {
+                    if (!block.CurrentState.Gray || block.CurrentState.Lost) continue;
+                    block.SyncFloatingStone(waterLevel);
+                    block.DiscardBelow(gridBounds.yMin - .5f);
+                }
+                return;
+            }
             float bottomEdge = fanhua != null ? fanhua.Grid.yMin - 0.5f : fallLimit;
             foreach (PrototypeFanhua flower in flowers)
             foreach (PrototypeFallingBlock block in flower.BlueBlocks)
@@ -943,10 +1012,15 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         for (int i = 0; i < boxes.Length; i++)
         {
             BoxCollider shape = boxes[i].GetComponent<BoxCollider>();
-            if (System.Array.IndexOf(platformSolids, shape) >= 0)
-                projectedBoxes[i].enabled = false;
-            else
-                UpdateProjection(shape, projectedBoxes[i]);
+            UpdateProjection(shape, projectedBoxes[i]);
+            // Adjacent columns share a drawn edge; leave clearance for the
+            // 2D contact skin so the box only lands on paper beneath it.
+            var size = projectedBoxes[i].size;
+            size.x = Mathf.Max(.1f, size.x - .10f);
+            projectedBoxes[i].size = size;
+            var stone = projectedBoxes[i].attachedRigidbody;
+            stone.position = new Vector2(boxes[i].Position.x, boxes[i].Position.z);
+            stone.velocity = Vector2.zero;
         }
         platformBody.simulated = true;
         platformBody.position = new Vector2(body.position.x, body.position.z);
@@ -1055,6 +1129,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void OnGUI()
     {
+        if (CampaignFlow.Instance != null && CampaignFlow.Instance.Moving) return;
         if (GetComponentInParent<FanhuaExplorationRoom>() != null || teachingRegion != null) return;
         if (completeTitle == null)
             InitializeHudStyles();

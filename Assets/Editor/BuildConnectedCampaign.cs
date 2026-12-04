@@ -48,7 +48,7 @@ public static class BuildConnectedCampaign
             for(int n=0;n<(stage==6?2:1);n++)
             {
                 int x=stage>=7?(stage==9?10:4):(n==0?1:3);
-                var source=Cube("Move water before release",new Vector3(x-1,.5f,10),new Vector3(.94f,1f,.94f),Color.blue);sources.Add(source.AddComponent<PrototypeFallingBlock>());
+                var source=Cube("Water above release column",new Vector3(x,.5f,10),new Vector3(.94f,1f,.94f),Color.blue);sources.Add(source.AddComponent<PrototypeFallingBlock>());
                 Cube("Red · water from above",new Vector3(x,.5f,stage>=7?8:6),Vector3.one,Color.red).AddComponent<Unit02FireTile>();
                 solids.Add(Cube("Stone landing support",new Vector3(x,.5f,stage==5?4:0),Vector3.one,Color.yellow).GetComponent<BoxCollider>());
             }

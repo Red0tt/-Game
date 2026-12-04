@@ -254,7 +254,7 @@ GameObject:
   - component: {fileID: 2203245}
   - component: {fileID: 2203246}
   m_Layer: 0
-  m_Name: Yellow wall 11,0
+  m_Name: Fixed wall 11,0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -301,7 +301,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -400,7 +400,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -505,7 +505,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -569,7 +569,7 @@ GameObject:
   - component: {fileID: 10247023}
   - component: {fileID: 10247024}
   m_Layer: 0
-  m_Name: Yellow wall 15,4
+  m_Name: Fixed wall 15,4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -616,7 +616,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -834,7 +834,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -939,7 +939,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1044,7 +1044,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1230,7 +1230,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1294,7 +1294,7 @@ GameObject:
   - component: {fileID: 40717396}
   - component: {fileID: 40717397}
   m_Layer: 0
-  m_Name: Yellow wall 6,7
+  m_Name: Fixed wall 6,7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1341,7 +1341,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1399,7 +1399,7 @@ GameObject:
   - component: {fileID: 43917257}
   - component: {fileID: 43917258}
   m_Layer: 0
-  m_Name: Yellow wall 0,4
+  m_Name: Fixed wall 0,4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1446,7 +1446,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1504,7 +1504,7 @@ GameObject:
   - component: {fileID: 47326415}
   - component: {fileID: 47326416}
   m_Layer: 0
-  m_Name: Yellow wall 15,6
+  m_Name: Fixed wall 15,6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1551,7 +1551,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1609,7 +1609,7 @@ GameObject:
   - component: {fileID: 55846851}
   - component: {fileID: 55846852}
   m_Layer: 0
-  m_Name: Yellow wall 0,8
+  m_Name: Fixed wall 0,8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1656,7 +1656,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2195,7 +2195,7 @@ GameObject:
   - component: {fileID: 91524075}
   - component: {fileID: 91524076}
   m_Layer: 0
-  m_Name: Yellow wall 0,7
+  m_Name: Fixed wall 0,7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2242,7 +2242,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2341,7 +2341,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2446,7 +2446,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2551,7 +2551,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2656,7 +2656,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2761,7 +2761,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2985,7 +2985,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3209,7 +3209,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3273,7 +3273,7 @@ GameObject:
   - component: {fileID: 165542545}
   - component: {fileID: 165542546}
   m_Layer: 0
-  m_Name: Yellow wall 5,12
+  m_Name: Fixed wall 5,12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3320,7 +3320,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3502,7 +3502,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3566,7 +3566,7 @@ GameObject:
   - component: {fileID: 190239306}
   - component: {fileID: 190239307}
   m_Layer: 0
-  m_Name: Yellow wall 3,12
+  m_Name: Fixed wall 3,12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3613,7 +3613,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3793,7 +3793,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3898,7 +3898,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4003,7 +4003,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4189,7 +4189,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4294,7 +4294,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4358,7 +4358,7 @@ GameObject:
   - component: {fileID: 252650384}
   - component: {fileID: 252650385}
   m_Layer: 0
-  m_Name: Yellow wall 0,6
+  m_Name: Fixed wall 0,6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4405,7 +4405,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4728,7 +4728,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4833,7 +4833,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4938,7 +4938,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5043,7 +5043,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5148,7 +5148,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5212,7 +5212,7 @@ GameObject:
   - component: {fileID: 304795344}
   - component: {fileID: 304795345}
   m_Layer: 0
-  m_Name: Yellow wall 15,0
+  m_Name: Fixed wall 15,0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5259,7 +5259,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5317,7 +5317,7 @@ GameObject:
   - component: {fileID: 323695325}
   - component: {fileID: 323695326}
   m_Layer: 0
-  m_Name: Yellow wall 13,0
+  m_Name: Fixed wall 13,0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5364,7 +5364,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5463,7 +5463,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5568,7 +5568,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5632,7 +5632,7 @@ GameObject:
   - component: {fileID: 361533917}
   - component: {fileID: 361533918}
   m_Layer: 0
-  m_Name: Yellow wall 5,9
+  m_Name: Fixed wall 5,9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5679,7 +5679,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5778,7 +5778,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6002,7 +6002,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6066,7 +6066,7 @@ GameObject:
   - component: {fileID: 380118276}
   - component: {fileID: 380118275}
   m_Layer: 0
-  m_Name: Yellow wall 12,5 (1)
+  m_Name: Fixed wall 12,5 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6107,7 +6107,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6212,7 +6212,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6317,7 +6317,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6500,7 +6500,7 @@ GameObject:
   - component: {fileID: 406193581}
   - component: {fileID: 406193582}
   m_Layer: 0
-  m_Name: Yellow wall 12,1
+  m_Name: Fixed wall 12,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6547,7 +6547,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6646,7 +6646,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6751,7 +6751,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6815,7 +6815,7 @@ GameObject:
   - component: {fileID: 412410788}
   - component: {fileID: 412410789}
   m_Layer: 0
-  m_Name: Yellow wall 5,8
+  m_Name: Fixed wall 5,8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6862,7 +6862,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6920,7 +6920,7 @@ GameObject:
   - component: {fileID: 424607278}
   - component: {fileID: 424607279}
   m_Layer: 0
-  m_Name: Yellow wall 7,13
+  m_Name: Fixed wall 7,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6967,7 +6967,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7025,7 +7025,7 @@ GameObject:
   - component: {fileID: 424937168}
   - component: {fileID: 424937169}
   m_Layer: 0
-  m_Name: Yellow wall 8,4
+  m_Name: Fixed wall 8,4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7072,7 +7072,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7130,7 +7130,7 @@ GameObject:
   - component: {fileID: 443123510}
   - component: {fileID: 443123509}
   m_Layer: 0
-  m_Name: Yellow wall 12,8 (1)
+  m_Name: Fixed wall 12,8 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7171,7 +7171,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7276,7 +7276,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7381,7 +7381,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7445,7 +7445,7 @@ GameObject:
   - component: {fileID: 459431116}
   - component: {fileID: 459431117}
   m_Layer: 0
-  m_Name: Yellow wall 13,1
+  m_Name: Fixed wall 13,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7492,7 +7492,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7910,7 +7910,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8015,7 +8015,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8120,7 +8120,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8225,7 +8225,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8330,7 +8330,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8475,7 +8475,7 @@ GameObject:
   - component: {fileID: 500744040}
   - component: {fileID: 500744039}
   m_Layer: 0
-  m_Name: Yellow wall 6,5 (2)
+  m_Name: Fixed wall 6,5 (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8516,7 +8516,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8621,7 +8621,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8726,7 +8726,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8831,7 +8831,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8936,7 +8936,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9000,7 +9000,7 @@ GameObject:
   - component: {fileID: 544528985}
   - component: {fileID: 544528986}
   m_Layer: 0
-  m_Name: Yellow wall 0,11
+  m_Name: Fixed wall 0,11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9047,7 +9047,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9105,7 +9105,7 @@ GameObject:
   - component: {fileID: 550917672}
   - component: {fileID: 550917673}
   m_Layer: 0
-  m_Name: Yellow wall 0,5
+  m_Name: Fixed wall 0,5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9152,7 +9152,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9251,7 +9251,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9356,7 +9356,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9461,7 +9461,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9566,7 +9566,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9630,7 +9630,7 @@ GameObject:
   - component: {fileID: 588578731}
   - component: {fileID: 588578732}
   m_Layer: 0
-  m_Name: Yellow wall 0,3
+  m_Name: Fixed wall 0,3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9677,7 +9677,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9735,7 +9735,7 @@ GameObject:
   - component: {fileID: 589501630}
   - component: {fileID: 589501631}
   m_Layer: 0
-  m_Name: Yellow wall 13,2
+  m_Name: Fixed wall 13,2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9782,7 +9782,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9881,7 +9881,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9945,7 +9945,7 @@ GameObject:
   - component: {fileID: 604609748}
   - component: {fileID: 604609749}
   m_Layer: 0
-  m_Name: Yellow wall 15,3
+  m_Name: Fixed wall 15,3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9992,7 +9992,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10091,7 +10091,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10196,7 +10196,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10301,7 +10301,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10365,7 +10365,7 @@ GameObject:
   - component: {fileID: 680714402}
   - component: {fileID: 680714403}
   m_Layer: 0
-  m_Name: Yellow wall 10,1
+  m_Name: Fixed wall 10,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10412,7 +10412,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10511,7 +10511,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10616,7 +10616,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10680,7 +10680,7 @@ GameObject:
   - component: {fileID: 719809709}
   - component: {fileID: 719809710}
   m_Layer: 0
-  m_Name: Yellow wall 4,13
+  m_Name: Fixed wall 4,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10727,7 +10727,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10826,7 +10826,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10890,7 +10890,7 @@ GameObject:
   - component: {fileID: 765479644}
   - component: {fileID: 765479645}
   m_Layer: 0
-  m_Name: Yellow wall 0,9
+  m_Name: Fixed wall 0,9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10937,7 +10937,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11089,7 +11089,7 @@ GameObject:
   - component: {fileID: 785183494}
   - component: {fileID: 785183495}
   m_Layer: 0
-  m_Name: Yellow wall 0,13
+  m_Name: Fixed wall 0,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11136,7 +11136,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11194,7 +11194,7 @@ GameObject:
   - component: {fileID: 796606530}
   - component: {fileID: 796606531}
   m_Layer: 0
-  m_Name: Yellow wall 11,13
+  m_Name: Fixed wall 11,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11241,7 +11241,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11340,7 +11340,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11404,7 +11404,7 @@ GameObject:
   - component: {fileID: 821973567}
   - component: {fileID: 821973566}
   m_Layer: 0
-  m_Name: Yellow wall 6,8 (2)
+  m_Name: Fixed wall 6,8 (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11445,7 +11445,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11550,7 +11550,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11655,7 +11655,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11719,7 +11719,7 @@ GameObject:
   - component: {fileID: 832921680}
   - component: {fileID: 832921681}
   m_Layer: 0
-  m_Name: Yellow wall 12,7
+  m_Name: Fixed wall 12,7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11766,7 +11766,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -12174,7 +12174,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -12279,7 +12279,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -12343,7 +12343,7 @@ GameObject:
   - component: {fileID: 859220576}
   - component: {fileID: 859220577}
   m_Layer: 0
-  m_Name: Yellow wall 10,0
+  m_Name: Fixed wall 10,0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12390,7 +12390,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -12622,7 +12622,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -12799,7 +12799,7 @@ GameObject:
   - component: {fileID: 899057549}
   - component: {fileID: 899057550}
   m_Layer: 0
-  m_Name: Yellow wall 0,0
+  m_Name: Fixed wall 0,0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12846,7 +12846,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -12945,7 +12945,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13128,7 +13128,7 @@ GameObject:
   - component: {fileID: 938358985}
   - component: {fileID: 938358986}
   m_Layer: 0
-  m_Name: Yellow wall 15,2
+  m_Name: Fixed wall 15,2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13175,7 +13175,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13274,7 +13274,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13379,7 +13379,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13484,7 +13484,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13589,7 +13589,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13694,7 +13694,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13799,7 +13799,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13904,7 +13904,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13968,7 +13968,7 @@ GameObject:
   - component: {fileID: 999614206}
   - component: {fileID: 999614207}
   m_Layer: 0
-  m_Name: Yellow wall 12,13
+  m_Name: Fixed wall 12,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14015,7 +14015,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14114,7 +14114,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14178,7 +14178,7 @@ GameObject:
   - component: {fileID: 1019443385}
   - component: {fileID: 1019443386}
   m_Layer: 0
-  m_Name: Yellow wall 12,8
+  m_Name: Fixed wall 12,8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14225,7 +14225,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14283,7 +14283,7 @@ GameObject:
   - component: {fileID: 1037778503}
   - component: {fileID: 1037778504}
   m_Layer: 0
-  m_Name: Yellow wall 6,6
+  m_Name: Fixed wall 6,6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14330,7 +14330,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14429,7 +14429,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14493,7 +14493,7 @@ GameObject:
   - component: {fileID: 1057550672}
   - component: {fileID: 1057550673}
   m_Layer: 0
-  m_Name: Yellow wall 2,13
+  m_Name: Fixed wall 2,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14540,7 +14540,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14598,7 +14598,7 @@ GameObject:
   - component: {fileID: 1071606367}
   - component: {fileID: 1071606368}
   m_Layer: 0
-  m_Name: Yellow wall 1,13
+  m_Name: Fixed wall 1,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14645,7 +14645,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14784,7 +14784,7 @@ GameObject:
   - component: {fileID: 1085176059}
   - component: {fileID: 1085176058}
   m_Layer: 0
-  m_Name: Yellow wall 12,4 (1)
+  m_Name: Fixed wall 12,4 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14825,7 +14825,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14930,7 +14930,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15035,7 +15035,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15099,7 +15099,7 @@ GameObject:
   - component: {fileID: 1092151537}
   - component: {fileID: 1092151538}
   m_Layer: 0
-  m_Name: Yellow wall 12,4
+  m_Name: Fixed wall 12,4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15146,7 +15146,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15245,7 +15245,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15309,7 +15309,7 @@ GameObject:
   - component: {fileID: 1116466562}
   - component: {fileID: 1116466561}
   m_Layer: 0
-  m_Name: Yellow wall 12,3 (1)
+  m_Name: Fixed wall 12,3 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15350,7 +15350,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15519,7 +15519,7 @@ GameObject:
   - component: {fileID: 1122080111}
   - component: {fileID: 1122080112}
   m_Layer: 0
-  m_Name: Yellow wall 8,7
+  m_Name: Fixed wall 8,7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15566,7 +15566,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15624,7 +15624,7 @@ GameObject:
   - component: {fileID: 1127940237}
   - component: {fileID: 1127940238}
   m_Layer: 0
-  m_Name: Yellow wall 12,0
+  m_Name: Fixed wall 12,0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15671,7 +15671,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15729,7 +15729,7 @@ GameObject:
   - component: {fileID: 1149152405}
   - component: {fileID: 1149152404}
   m_Layer: 0
-  m_Name: Yellow wall 12,6 (1)
+  m_Name: Fixed wall 12,6 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15770,7 +15770,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15953,7 +15953,7 @@ GameObject:
   - component: {fileID: 1152798796}
   - component: {fileID: 1152798797}
   m_Layer: 0
-  m_Name: Yellow wall 3,13
+  m_Name: Fixed wall 3,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16000,7 +16000,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16058,7 +16058,7 @@ GameObject:
   - component: {fileID: 1160722861}
   - component: {fileID: 1160722862}
   m_Layer: 0
-  m_Name: Yellow wall 1,11
+  m_Name: Fixed wall 1,11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16105,7 +16105,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16204,7 +16204,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16428,7 +16428,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16492,7 +16492,7 @@ GameObject:
   - component: {fileID: 1199874284}
   - component: {fileID: 1199874285}
   m_Layer: 0
-  m_Name: Yellow wall 0,1
+  m_Name: Fixed wall 0,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16539,7 +16539,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16638,7 +16638,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16743,7 +16743,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16926,7 +16926,7 @@ GameObject:
   - component: {fileID: 1245087781}
   - component: {fileID: 1245087782}
   m_Layer: 0
-  m_Name: Yellow wall 11,1
+  m_Name: Fixed wall 11,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16973,7 +16973,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17072,7 +17072,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17296,7 +17296,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17401,7 +17401,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17506,7 +17506,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17570,7 +17570,7 @@ GameObject:
   - component: {fileID: 1269177471}
   - component: {fileID: 1269177472}
   m_Layer: 0
-  m_Name: Yellow wall 6,13
+  m_Name: Fixed wall 6,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17617,7 +17617,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17716,7 +17716,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17821,7 +17821,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17885,7 +17885,7 @@ GameObject:
   - component: {fileID: 1285800754}
   - component: {fileID: 1285800755}
   m_Layer: 0
-  m_Name: Yellow wall 10,13
+  m_Name: Fixed wall 10,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17932,7 +17932,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18031,7 +18031,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18136,7 +18136,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18200,7 +18200,7 @@ GameObject:
   - component: {fileID: 1336637973}
   - component: {fileID: 1336637974}
   m_Layer: 0
-  m_Name: Yellow wall 2,11
+  m_Name: Fixed wall 2,11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18247,7 +18247,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18305,7 +18305,7 @@ GameObject:
   - component: {fileID: 1340638155}
   - component: {fileID: 1340638156}
   m_Layer: 0
-  m_Name: Yellow wall 14,1
+  m_Name: Fixed wall 14,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18352,7 +18352,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18410,7 +18410,7 @@ GameObject:
   - component: {fileID: 1355416492}
   - component: {fileID: 1355416493}
   m_Layer: 0
-  m_Name: Yellow wall 5,13
+  m_Name: Fixed wall 5,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18457,7 +18457,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18556,7 +18556,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18661,7 +18661,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18725,7 +18725,7 @@ GameObject:
   - component: {fileID: 1441903389}
   - component: {fileID: 1441903390}
   m_Layer: 0
-  m_Name: Yellow wall 0,2
+  m_Name: Fixed wall 0,2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18772,7 +18772,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18871,7 +18871,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18935,7 +18935,7 @@ GameObject:
   - component: {fileID: 1464172678}
   - component: {fileID: 1464172677}
   m_Layer: 0
-  m_Name: Yellow wall 6,7 (2)
+  m_Name: Fixed wall 6,7 (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18976,7 +18976,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19040,7 +19040,7 @@ GameObject:
   - component: {fileID: 1473297007}
   - component: {fileID: 1473297008}
   m_Layer: 0
-  m_Name: Yellow wall 5,10
+  m_Name: Fixed wall 5,10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19087,7 +19087,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19145,7 +19145,7 @@ GameObject:
   - component: {fileID: 1477364384}
   - component: {fileID: 1477364385}
   m_Layer: 0
-  m_Name: Yellow wall 0,12
+  m_Name: Fixed wall 0,12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19192,7 +19192,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19291,7 +19291,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19396,7 +19396,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19501,7 +19501,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19725,7 +19725,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19789,7 +19789,7 @@ GameObject:
   - component: {fileID: 1537560453}
   - component: {fileID: 1537560454}
   m_Layer: 0
-  m_Name: Yellow wall 12,3
+  m_Name: Fixed wall 12,3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19836,7 +19836,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20173,7 +20173,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20278,7 +20278,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20383,7 +20383,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20447,7 +20447,7 @@ GameObject:
   - component: {fileID: 1574586787}
   - component: {fileID: 1574586788}
   m_Layer: 0
-  m_Name: Yellow wall 4,12
+  m_Name: Fixed wall 4,12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20494,7 +20494,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20593,7 +20593,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20698,7 +20698,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20762,7 +20762,7 @@ GameObject:
   - component: {fileID: 1609920851}
   - component: {fileID: 1609920850}
   m_Layer: 0
-  m_Name: Yellow wall 6,4 (2)
+  m_Name: Fixed wall 6,4 (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20803,7 +20803,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20908,7 +20908,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21013,7 +21013,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21196,7 +21196,7 @@ GameObject:
   - component: {fileID: 1623908357}
   - component: {fileID: 1623908358}
   m_Layer: 0
-  m_Name: Yellow wall 3,11
+  m_Name: Fixed wall 3,11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21243,7 +21243,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21342,7 +21342,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21406,7 +21406,7 @@ GameObject:
   - component: {fileID: 1639591201}
   - component: {fileID: 1639591202}
   m_Layer: 0
-  m_Name: Yellow wall 6,4
+  m_Name: Fixed wall 6,4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21453,7 +21453,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21511,7 +21511,7 @@ GameObject:
   - component: {fileID: 1672116754}
   - component: {fileID: 1672116755}
   m_Layer: 0
-  m_Name: Yellow wall 6,5
+  m_Name: Fixed wall 6,5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21558,7 +21558,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21657,7 +21657,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21721,7 +21721,7 @@ GameObject:
   - component: {fileID: 1690159507}
   - component: {fileID: 1690159508}
   m_Layer: 0
-  m_Name: Yellow wall 0,10
+  m_Name: Fixed wall 0,10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21768,7 +21768,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22069,7 +22069,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22174,7 +22174,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22279,7 +22279,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22343,7 +22343,7 @@ GameObject:
   - component: {fileID: 1723423272}
   - component: {fileID: 1723423273}
   m_Layer: 0
-  m_Name: Yellow wall 12,5
+  m_Name: Fixed wall 12,5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22390,7 +22390,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22489,7 +22489,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22553,7 +22553,7 @@ GameObject:
   - component: {fileID: 1753005356}
   - component: {fileID: 1753005357}
   m_Layer: 0
-  m_Name: Yellow wall 8,5
+  m_Name: Fixed wall 8,5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22600,7 +22600,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22658,7 +22658,7 @@ GameObject:
   - component: {fileID: 1762351813}
   - component: {fileID: 1762351812}
   m_Layer: 0
-  m_Name: Yellow wall 6,6 (2)
+  m_Name: Fixed wall 6,6 (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22699,7 +22699,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22804,7 +22804,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22992,7 +22992,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23097,7 +23097,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23202,7 +23202,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23266,7 +23266,7 @@ GameObject:
   - component: {fileID: 1816318637}
   - component: {fileID: 1816318638}
   m_Layer: 0
-  m_Name: Yellow wall 8,13
+  m_Name: Fixed wall 8,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23313,7 +23313,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23371,7 +23371,7 @@ GameObject:
   - component: {fileID: 1829821668}
   - component: {fileID: 1829821669}
   m_Layer: 0
-  m_Name: Yellow wall 5,11
+  m_Name: Fixed wall 5,11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23418,7 +23418,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23517,7 +23517,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23622,7 +23622,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23727,7 +23727,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23791,7 +23791,7 @@ GameObject:
   - component: {fileID: 1840888853}
   - component: {fileID: 1840888854}
   m_Layer: 0
-  m_Name: Yellow wall 4,11
+  m_Name: Fixed wall 4,11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23838,7 +23838,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23896,7 +23896,7 @@ GameObject:
   - component: {fileID: 1847953272}
   - component: {fileID: 1847953273}
   m_Layer: 0
-  m_Name: Yellow wall 8,6
+  m_Name: Fixed wall 8,6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23943,7 +23943,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24042,7 +24042,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24147,7 +24147,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24211,7 +24211,7 @@ GameObject:
   - component: {fileID: 1876042471}
   - component: {fileID: 1876042472}
   m_Layer: 0
-  m_Name: Yellow wall 2,12
+  m_Name: Fixed wall 2,12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24258,7 +24258,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24316,7 +24316,7 @@ GameObject:
   - component: {fileID: 1878759619}
   - component: {fileID: 1878759618}
   m_Layer: 0
-  m_Name: Yellow wall 12,7 (1)
+  m_Name: Fixed wall 12,7 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24357,7 +24357,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24421,7 +24421,7 @@ GameObject:
   - component: {fileID: 1880079500}
   - component: {fileID: 1880079501}
   m_Layer: 0
-  m_Name: Yellow wall 15,1
+  m_Name: Fixed wall 15,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24468,7 +24468,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24526,7 +24526,7 @@ GameObject:
   - component: {fileID: 1887269201}
   - component: {fileID: 1887269202}
   m_Layer: 0
-  m_Name: Yellow wall 9,13
+  m_Name: Fixed wall 9,13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24573,7 +24573,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24672,7 +24672,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24736,7 +24736,7 @@ GameObject:
   - component: {fileID: 1888797865}
   - component: {fileID: 1888797864}
   m_Layer: 0
-  m_Name: Yellow wall 9,1
+  m_Name: Fixed wall 9,1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24777,7 +24777,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24987,7 +24987,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25092,7 +25092,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25197,7 +25197,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25261,7 +25261,7 @@ GameObject:
   - component: {fileID: 1926380851}
   - component: {fileID: 1926380852}
   m_Layer: 0
-  m_Name: Yellow wall 1,12
+  m_Name: Fixed wall 1,12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25308,7 +25308,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25407,7 +25407,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25471,7 +25471,7 @@ GameObject:
   - component: {fileID: 1931358622}
   - component: {fileID: 1931358623}
   m_Layer: 0
-  m_Name: Yellow wall 6,8
+  m_Name: Fixed wall 6,8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25518,7 +25518,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25617,7 +25617,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25722,7 +25722,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25827,7 +25827,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25932,7 +25932,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26037,7 +26037,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26101,7 +26101,7 @@ GameObject:
   - component: {fileID: 1951785079}
   - component: {fileID: 1951785080}
   m_Layer: 0
-  m_Name: Yellow wall 14,0
+  m_Name: Fixed wall 14,0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26148,7 +26148,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26325,7 +26325,7 @@ GameObject:
   - component: {fileID: 1954968603}
   - component: {fileID: 1954968604}
   m_Layer: 0
-  m_Name: Yellow wall 15,5
+  m_Name: Fixed wall 15,5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26372,7 +26372,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26430,7 +26430,7 @@ GameObject:
   - component: {fileID: 1966967811}
   - component: {fileID: 1966967812}
   m_Layer: 0
-  m_Name: Yellow wall 12,6
+  m_Name: Fixed wall 12,6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26477,7 +26477,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26576,7 +26576,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26681,7 +26681,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26786,7 +26786,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26891,7 +26891,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27612,7 +27612,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27717,7 +27717,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27781,7 +27781,7 @@ GameObject:
   - component: {fileID: 2051650037}
   - component: {fileID: 2051650036}
   m_Layer: 0
-  m_Name: Yellow wall 8,7 (1)
+  m_Name: Fixed wall 8,7 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27822,7 +27822,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27927,7 +27927,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27991,7 +27991,7 @@ GameObject:
   - component: {fileID: 2058172254}
   - component: {fileID: 2058172255}
   m_Layer: 0
-  m_Name: Yellow wall 13,8
+  m_Name: Fixed wall 13,8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28038,7 +28038,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 466522829}
+  - {fileID: 2100000, guid: d1058e16229943b898a142d7dde9c8fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28137,7 +28137,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1071901701}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28242,7 +28242,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 30311419}
+  - {fileID: 2100000, guid: ff076d802b0646e1982d42fc72a99d20, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

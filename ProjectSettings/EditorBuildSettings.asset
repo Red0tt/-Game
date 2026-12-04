@@ -6,17 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/StartMenu.unity
+    guid: 2040587343ab4194a6652dc7fb69ff1b
+  - enabled: 1
     path: Assets/Level/Level01.unity
     guid: 6b89ba44c28d435aa7f4aafc51c02955
   - enabled: 1
     path: Assets/Level/Level02.unity
     guid: 59703033990f4becb2e48cae8894ef51
   - enabled: 1
-    path: Assets/Level/Level04.unity
-    guid: c0d57017655d49038deb81b5e8dd2bb8
-  - enabled: 1
-    path: Assets/Level/Level06.unity
-    guid: 4ff17db2339a4263ade042ef67d64857
+    path: Assets/Level/Level03.unity
+    guid: 7fae2497e22845d5a3baf2a9738aae7d
   - enabled: 1
     path: Assets/Level/Fanhua/Fanhua01.unity
     guid: 3b7c30f4057d4f7c85b757d455c2e9b9
@@ -27,53 +27,32 @@ EditorBuildSettings:
     path: Assets/Level/Fanhua/Fanhua03.unity
     guid: 6403aba892ab4a958d2fd75adb97f8b3
   - enabled: 1
-    path: Assets/Level/Fanhua/Fanhua07.unity
-    guid: 416401b982a94ab88bfaab1f09234934
-  - enabled: 1
-    path: Assets/Level/Fanhua/Fanhua08.unity
-    guid: 8a7c1f4aec8843c3ab6b071306378507
-  - enabled: 1
     path: Assets/Level/Fanhua/Fanhua08Jump.unity
     guid: d1ab57d53b51497c9659a856dcfd6079
   - enabled: 1
-    path: Assets/Level/Fanhua/Fanhua09.unity
-    guid: 2197f982d90249fc934fe16292a42377
+    path: Assets/Level/Learning15/Learning04.unity
+    guid: f6febf472c4e8422d8e06f0f3ffb935d
   - enabled: 1
-    path: Assets/Level/Unit02/Unit02Water01.unity
-    guid: fa39a6647b8be4f32a2f36b954552443
+    path: Assets/Level/Learning15/Learning07.unity
+    guid: e4d1ab9b289c9445f970f62104325c33
   - enabled: 1
-    path: Assets/Level/try/GrayFallPlaytest.unity
-    guid: e98d8dd3b2f1148eebbcff2f6cf25b06
+    path: Assets/Level/Learning15/Learning08.unity
+    guid: 18f36dc749d5c453b8f2a18cd025b283
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning10.unity
+    guid: 6e637f693af86422bb4db1c4a66d0d4b
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning05.unity
+    guid: 5a04e6ab2af5a46cba46d9bdd8b780c2
+  - enabled: 1
+    path: Assets/Level/Learning15/Learning11.unity
+    guid: 142eee456e4d34da79ac4ee9f6e220c1
   - enabled: 1
     path: Assets/Level/try/FanhuaWorldMap.unity
     guid: d2006ae92a609490f90534f6a1a200ab
   - enabled: 1
-    path: Assets/Level/try/Connected01.unity
-    guid: f270865edeba243b1a86b9353673512f
-  - enabled: 1
-    path: Assets/Level/try/Connected02.unity
-    guid: 3938cbf24a328473e8282e496c418339
-  - enabled: 1
-    path: Assets/Level/try/Connected03.unity
-    guid: 5a18aa2c212a9499fb559b69554e1e89
-  - enabled: 1
-    path: Assets/Level/try/Connected04.unity
-    guid: 5833b506598614c47a7fe00e20640217
-  - enabled: 1
-    path: Assets/Level/try/Connected05.unity
-    guid: 30c0aa9f20e8b4c01ab630e30474d7ca
-  - enabled: 1
-    path: Assets/Level/try/Connected06.unity
-    guid: 7c3e65806eaf64e3fad72ea6736c0095
-  - enabled: 1
-    path: Assets/Level/try/Connected07.unity
-    guid: 523d84f3f8a104aa982f289ce93c0cfd
-  - enabled: 1
-    path: Assets/Level/try/Connected08.unity
-    guid: 2c37bfcec119243cdadb0ef963a0ca13
-  - enabled: 1
-    path: Assets/Level/try/Connected09.unity
-    guid: 42834ccffa2724080962ae3497b39677
+    path: Assets/Level/TeachingScroll/FanhuaTeachingScroll.unity
+    guid: 6349b0135c480422293b04e5dff537df
   - enabled: 1
     path: Assets/Level/try/Route01.unity
     guid: 132ef12083ce0403684f3a39efdef2e3
@@ -96,39 +75,6 @@ EditorBuildSettings:
     path: Assets/Level/try/Route07.unity
     guid: 4f7789a5844524da683e0f70f4cb3d9a
   - enabled: 1
-    path: Assets/Level/try/FanhuaMechanismLab.unity
-    guid: 7b98d640cb9e545bdb11d8d679bc399e
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning01.unity
-    guid: 68d9dcf7256d84260b3e8363a6556a4d
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning02.unity
-    guid: e3d6ec86156c540f891eda4c9e40e6f9
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning03.unity
-    guid: d021cebb47e364bf68d6ed90d39dd10e
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning04.unity
-    guid: f6febf472c4e8422d8e06f0f3ffb935d
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning05.unity
-    guid: 5a04e6ab2af5a46cba46d9bdd8b780c2
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning06.unity
-    guid: f6167fb4553d3492d9cbdc0fe314afea
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning07.unity
-    guid: e4d1ab9b289c9445f970f62104325c33
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning08.unity
-    guid: 18f36dc749d5c453b8f2a18cd025b283
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning09.unity
-    guid: fdf6e14f1ea2d466aa0d71b5da703440
-  - enabled: 1
-    path: Assets/Level/Learning15/Learning10.unity
-    guid: 6e637f693af86422bb4db1c4a66d0d4b
-  - enabled: 1
     path: Assets/Level/Exploration/Petal01_A.unity
     guid: 3ae9734ab5f7b45f3b78cae27fb3e7df
   - enabled: 1
@@ -146,7 +92,4 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Level/Exploration/Petal01_F.unity
     guid: 850600a28b5c94f10a1c51c309ba15bd
-  - enabled: 1
-    path: Assets/Level/TeachingScroll/FanhuaTeachingScroll.unity
-    guid: 6349b0135c480422293b04e5dff537df
   m_configObjects: {}
