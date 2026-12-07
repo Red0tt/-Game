@@ -53,6 +53,47 @@ public sealed partial class PrototypePlayer : MonoBehaviour
     private bool switchRequested;
     private bool resetRequested;
     private bool undoRequested;
+    private bool holdingUndoState;
+    private readonly List<Rigidbody2D> undoPausedBodies = new List<Rigidbody2D>();
+
+    private void ResumeUndoPhysics()
+    {
+        foreach (var paused in undoPausedBodies)
+            if (paused != null)
+            {
+                // Enabling simulation can recreate the native body from Transform.
+                // Publish its restored pose before enabling, then reapply it.
+                Vector2 position = paused.position;
+                Vector2 velocity = paused.velocity;
+                float rotation = paused.rotation;
+                paused.transform.SetPositionAndRotation(
+                    new Vector3(position.x, position.y, paused.transform.position.z),
+                    Quaternion.Euler(0f, 0f, rotation));
+                paused.simulated = true;
+                paused.position = position;
+                paused.rotation = rotation;
+                paused.velocity = velocity;
+            }
+        undoPausedBodies.Clear();
+        holdingUndoState = false;
+    }
+
+    private void HoldUndoState()
+    {
+        if (Mode != PlayerMode.Platform) return;
+        holdingUndoState = true;
+        foreach (var candidate in platformPhysics.GetComponentsInChildren<Rigidbody2D>(true))
+            if (candidate.simulated)
+            {
+                undoPausedBodies.Add(candidate);
+                Vector2 position = candidate.position;
+                float rotation = candidate.rotation;
+                candidate.transform.SetPositionAndRotation(
+                    new Vector3(position.x, position.y, candidate.transform.position.z),
+                    Quaternion.Euler(0f, 0f, rotation));
+                candidate.simulated = false;
+            }
+    }
     private bool waitForMoveRelease;
     private bool fallingInGrid;
     private float gridFallSpeed;
@@ -228,7 +269,13 @@ public sealed partial class PrototypePlayer : MonoBehaviour
     {
         if (CampaignFlow.Instance != null && CampaignFlow.Instance.Moving) return;
         if(roomTransitionLocked) return;
-        if (Mode == PlayerMode.Platform)
+        if (holdingUndoState)
+        {
+            if (!undoRequested && !resetRequested && !switchRequested &&
+                !jumpRequested && (waitForMoveRelease || moveInput == Vector2.zero)) return;
+            ResumeUndoPhysics();
+        }
+        if (Mode == PlayerMode.Platform && !undoRequested && !resetRequested)
         {
             for (int i = 0; i < boxes.Length; i++)
             {
@@ -248,6 +295,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             if (history.Count > 0)
             {
                 RestoreState(history.Pop());
+                HoldUndoState();
                 return;
             }
         }
@@ -512,7 +560,10 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void RestoreState(Snapshot state)
     {
+        ResumeUndoPhysics();
         EndAction();
+        queuedGridDirection = Vector3.zero;
+        previousPlatformInput = 0f;
         resetRequested = switchRequested = jumpRequested = fanhuaInteractionRequested = false;
         practicedFanhuaDirections = state.PracticedFanhuaDirections;
         pullDirection = state.PullDirection;
@@ -537,6 +588,16 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             capsule.enabled = false;
         if (state.Mode == PlayerMode.Platform)
         {
+            // SetMode rebuilds projections and fluid collision pairs. Restore the
+            // authoritative snapshot pose afterwards, without reading a stale body.
+            body.position = state.Position;
+            body.transform.position = state.Position;
+            Vector2 restoredPosition = new Vector2(state.Position.x, state.Position.z);
+            platformBody.transform.position = new Vector3(restoredPosition.x, restoredPosition.y, 0f);
+            platformBody.position = restoredPosition;
+            platformXBeforeStep = restoredPosition.x;
+            Physics.SyncTransforms();
+            Physics2D.SyncTransforms();
             platformBody.velocity = state.PlatformVelocity;
             for (int i = 0; i < boxes.Length; i++)
                 projectedBoxes[i].attachedRigidbody.velocity = state.BoxVelocities[i];
@@ -625,10 +686,13 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void UpdatePlatformMovement()
     {
+        Snapshot beforeSwim = waterLevel != null && activeAction == ActionKind.None &&
+            !waitForMoveRelease && (moveInput != Vector2.zero || jumpRequested) ? CaptureState() : null;
         if (waterLevel != null && waterLevel.Swim(platformBody, moveInput, jumpRequested))
         {
-            if (activeAction == ActionKind.None) history.Push(CaptureState());
-            activeAction = ActionKind.Air;
+            if (beforeSwim != null) history.Push(beforeSwim);
+            activeAction = moveInput == Vector2.zero && !jumpRequested &&
+                platformBody.velocity.sqrMagnitude < .0001f ? ActionKind.None : ActionKind.Air;
             platformXBeforeStep = platformBody.position.x;
             return;
         }
@@ -639,11 +703,6 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             history.Push(CaptureState());
             activeAction = ActionKind.Air;
             velocity.y = Mathf.Sqrt(-2f * Physics2D.gravity.y * jumpHeight);
-        }
-        else if (activeAction == ActionKind.Air && !waitForMoveRelease &&
-            Mathf.Abs(moveInput.x - previousPlatformInput) > 0.01f)
-        {
-            history.Push(CaptureState());
         }
         else if (moveInput.x == 0f && activeAction == ActionKind.PlatformWalk)
         {
@@ -667,7 +726,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (Mode == PlayerMode.Platform)
+        if (Mode == PlayerMode.Platform && !holdingUndoState)
             CopyPlatformPosition();
     }
 
@@ -801,13 +860,12 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         bool pulls = selected >= 0 && !detach;
         PrototypeFanhua pulled = pulls ? flowers[selected] : null;
         Vector2Int nextEnd = pulls ? pulled.EndFor(currentCell, step) : currentCell;
-        if (pulls && waterLevel != null && !waterLevel.CanEditFlower(selected))
-        { EndAction(); return; }
-        if (pulls && (!HasSupport(cell) ||
-            !pulled.CanSetEnd(nextEnd, groundLayers, capsule)))
+        if (pulls && ((waterLevel != null && !waterLevel.CanEditFlower(selected)) ||
+            !HasSupport(cell) || !pulled.CanSetEnd(nextEnd, groundLayers, capsule)))
         {
-            EndAction();
-            return;
+            // A failed automatic pull must not consume a clear walking step.
+            pulls = false;
+            detach = pullFlower >= 0;
         }
 
         ActionKind kind = pulls ? ActionKind.Pull :

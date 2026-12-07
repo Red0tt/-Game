@@ -51,17 +51,6 @@ public sealed class Unit02WaterSimulation
     }
     private readonly List<Vector2Int> cohesiveLinks=new List<Vector2Int>();
     public void SetCohesiveLinks(IEnumerable<Vector2Int> links){cohesiveLinks.Clear();cohesiveLinks.AddRange(links);}
-    private bool KeepsBlueLinks(Vector2Int cell,Vector2Int target)
-    {
-        foreach(var link in cohesiveLinks)
-        {
-            int neighbour=AmountFrom(cell,link.x)>.00001f?link.y:AmountFrom(cell,link.y)>.00001f?link.x:-1;
-            if(neighbour<0)continue;
-            foreach(var occupied in state.Cells.Keys)if(AmountFrom(occupied,neighbour)>.00001f)
-                if(Mathf.Abs(target.x-occupied.x)>1||Mathf.Abs(target.y-occupied.y)>1)return false;
-        }
-        return true;
-    }
     private readonly HashSet<int> bondedSources=new HashSet<int>();
     public void SetBondedSources(IEnumerable<int> sources){bondedSources.Clear();foreach(int source in sources)if(source>=0)bondedSources.Add(source);}
     private bool IsBondedCell(Vector2Int cell)
@@ -267,7 +256,9 @@ public sealed class Unit02WaterSimulation
         {
             var below=cell+Vector2Int.down;
             // Whole blocks fall and stack; no lateral flow, equalisation or thin residue.
-            if(!IsBondedCell(cell)&&!Blocked(below)&&Depth(below)<Epsilon&&KeepsBlueLinks(cell,below))Transfer(cell,below,Depth(cell));
+            // A ribbon connection is not physical support. A neighbouring strip
+            // resting on a ledge must not suspend this strip over empty space.
+            if(!IsBondedCell(cell)&&!Blocked(below)&&Depth(below)<Epsilon)Transfer(cell,below,Depth(cell));
         }
         Burn();StepStones();Clean();state.Tick++;
     }

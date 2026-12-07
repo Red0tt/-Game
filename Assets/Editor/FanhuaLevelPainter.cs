@@ -20,12 +20,49 @@ public sealed class FanhuaLevelPainter : EditorWindow
     void OnDisable(){SceneView.duringSceneGui-=SceneGUI;Undo.undoRedoPerformed-=Refresh;}
     void Refresh(){Repaint();SceneView.RepaintAll();}
     void FindLayout(){if(layout==null)layout=FindObjectOfType<FanhuaLevelLayout>();}
+    int campaignIndex;
+    bool CampaignScene => System.Array.IndexOf(CampaignFlow.Paths, UnityEngine.SceneManagement.SceneManager.GetActiveScene().path)>0;
+    void CampaignControls()
+    {
+        EditorGUILayout.LabelField("StartMenu 第一页 · 原场景编辑",EditorStyles.boldLabel);
+        var names=new string[CampaignFlow.Paths.Length-1];
+        for(int i=0;i<names.Length;i++)names[i]=System.IO.Path.GetFileNameWithoutExtension(CampaignFlow.Paths[i+1]);
+        campaignIndex=EditorGUILayout.Popup("主线关卡",campaignIndex,names);
+        if(GUILayout.Button("加载选中主线关卡"))
+        {
+            if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                EditorSceneManager.OpenScene(CampaignFlow.Paths[campaignIndex+1],OpenSceneMode.Single);
+                layout=null;FindLayout();painting=false;
+            }
+        }
+        if(!CampaignScene)return;
+        EditorGUILayout.HelpBox("此关卡以原场景对象为数据源。选择物体后在下方或 Inspector 修改位置、机关引用、出生位置和通关参数；保存不会重新生成布局。新增机关时需同步玩家组件中的引用。",MessageType.Info);
+        if(GUILayout.Button("保存当前主线关卡"))EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        if(GUILayout.Button("保存并从 StartMenu 第一页测试"))
+        {
+            if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                EditorSceneManager.OpenScene(CampaignFlow.Paths[0],OpenSceneMode.Single);
+                EditorApplication.isPlaying=true;
+            }
+        }
+        var selected=Selection.activeGameObject;
+        if(selected!=null&&selected.scene==UnityEngine.SceneManagement.SceneManager.GetActiveScene())
+        {
+            EditorGUILayout.LabelField("选中对象："+selected.name,EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("在 Scene 中移动对象；点击下方按钮查看并修改全部组件参数。",MessageType.None);
+            if(GUILayout.Button("在 Inspector 编辑选中对象"))EditorApplication.ExecuteMenuItem("Window/General/Inspector");
+        }
+    }
     void OnGUI()
     {
         scroll=EditorGUILayout.BeginScrollView(scroll);EditorGUILayout.LabelField("选材料 → Scene彩色预览 → 应用后生成物体",EditorStyles.boldLabel);
         EditorGUILayout.HelpBox("编辑模式中使用。左键涂画，Shift+左键擦除，Ctrl/Cmd+Z撤回。1格=1单位；地板和材料分为两层，擦地板请选“地板”并按Shift。画板改动以“应用”为准，直接移动生成物体会在下次应用时被替换。",MessageType.Info);
         using(new EditorGUI.DisabledScope(EditorApplication.isPlaying))
         {
+            CampaignControls();
+            if(CampaignScene){EditorGUILayout.EndScrollView();return;}
             layout=(FanhuaLevelLayout)EditorGUILayout.ObjectField("关卡布局",layout,typeof(FanhuaLevelLayout),true);
             if(layout==null)
             {

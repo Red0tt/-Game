@@ -79,19 +79,25 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             simulation=new Unit02WaterSimulation(player.WaterGrid,saved.Fluid.Anchors);
             simulation.Restore(saved.Fluid);
         }
+        if (flowers != null) CollectSources(flowers);
         ApplyGate();
         if(sceneFire!=null) foreach(var fire in sceneFire) fire.SetCooling(simulation!=null ? simulation.FireProgress(fire.Cell) : 0);
         RenderStones();
         UpdatePools();RenderPools();
         foreach(var preview in sourcePreviews) preview.gameObject.SetActive(false);
     }
-    private void Bind(PrototypeFanhua[] activeFlowers)
+    private void CollectSources(PrototypeFanhua[] activeFlowers)
     {
         flowers=activeFlowers;
         sources.Clear();
         foreach (var block in player.WaterSceneBlocks)
             if (!block.StartsGray) sources.Add(block);
         foreach(var flower in flowers) sources.AddRange(flower.BlueBlocks);
+    }
+
+    private void Bind(PrototypeFanhua[] activeFlowers)
+    {
+        CollectSources(activeFlowers);
         if(simulation==null)
         {
             var anchors=new Vector2Int[sources.Count];
@@ -113,8 +119,9 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     internal void SynchronizePaper(PrototypeFanhua[] activeFlowers)
     {
         if(simulation==null)return;
-        flowers=activeFlowers;
-        for(int i=0;i<sources.Count;i++)if(sources[i]!=null)simulation.MoveSource(i,Vector2Int.RoundToInt(sources[i].CurrentState.Position));
+        CollectSources(activeFlowers);
+        for(int i=0;i<Mathf.Min(sources.Count, simulation.SourceCount);i++)
+            simulation.MoveSource(i,Vector2Int.RoundToInt(sources[i].CurrentState.Position));
         RebuildTerrain();UpdatePools();RenderPools();
     }
     private void RebuildTerrain()
@@ -140,6 +147,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         var currentFire=new HashSet<Vector2Int>();
         foreach(var flower in flowers)
         {
+            foreach(var cell in flower.FoldedCells) solid.Add(cell);
             foreach(var cell in flower.YellowCells) solid.Add(cell);
             foreach(var cell in flower.FireCells) {simulation.AddFire(cell);currentFire.Add(cell);}
         }
@@ -152,13 +160,18 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         Bind(activeFlowers); RebuildTerrain(); clock+=seconds;
         while(clock>=flowInterval) { simulation.Step(); clock-=flowInterval; }
         if(simulation.CohesiveBlue)
+        {
+            var attached = new HashSet<PrototypeFallingBlock>();
+            foreach (var flower in activeFlowers) attached.UnionWith(flower.BondedBlue);
             for(int i=0;i<sources.Count;i++)
             {
+                if (attached.Contains(sources[i])) continue;
                 foreach(var cell in simulation.Cells)
                     if(simulation.AmountFrom(cell,i)>.00001f)
                     {var state=sources[i].CurrentState;state.Position=cell;state.Velocity=Vector2.zero;sources[i].RestoreWorldPosition(state);break;}
                 sources[i].SetWaterView(platformMode);
             }
+        }
         ApplyCooling();
         foreach(var flower in flowers){flower.ResolveUnsupportedRed();foreach(var cell in flower.BrokenFireCells)simulation.RemoveFire(cell);}
         for(int i=0;i<sources.Count;i++) if(simulation.Remaining(i)<.00001f) sources[i].Discard();
@@ -259,7 +272,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         foreach(var pool in pools)
         {
             bool owned=false;var cell=Vector2Int.RoundToInt(pool.center);
-            if(simulation!=null)for(int i=0;i<sources.Count;i++)if(sources[i].BelongsToFlower&&simulation.AmountFrom(cell,i)>.00001f){owned=true;break;}
+            if(simulation!=null)for(int i=0;i<Mathf.Min(sources.Count, simulation.SourceCount);i++)if(sources[i].BelongsToFlower&&simulation.AmountFrom(cell,i)>.00001f){owned=true;break;}
             if(owned)continue;
             int n=vertices.Count;
             var piece=FanhuaPaperMesh.Ribbon(new List<Vector3>{new Vector3(pool.xMin,.5f,pool.yMin),new Vector3(pool.xMax,.5f,pool.yMin)},true);
@@ -334,7 +347,9 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             var shape = body.GetComponent<Collider2D>();
             if (shape != null)
             {
-                float bottom = shape.bounds.min.y;
+                // Support the player with the lower part of the capsule submerged.
+                float immersion = shape.bounds.extents.y * .45f;
+                float bottom = shape.bounds.min.y + immersion;
                 float nextBottom = bottom + body.velocity.y * Time.fixedDeltaTime
                     + Physics2D.gravity.y * Time.fixedDeltaTime * Time.fixedDeltaTime;
                 float surface = float.NegativeInfinity;
@@ -342,15 +357,22 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
                 int steps = Mathf.Max(1, Mathf.CeilToInt((bottom - nextBottom) / .01f));
                 for (int i = 0; i <= steps; i++)
                 {
-                    float y = Mathf.Lerp(bottom + .02f, nextBottom, (float)i / steps);
+                    float y = Mathf.Lerp(bottom, nextBottom, (float)i / steps);
                     if (!Wet(new Vector2(body.position.x, y))) continue;
-                    surface = y + .02f;
+                    surface = y;
                     break;
                 }
                 if (!float.IsNegativeInfinity(surface))
                 {
-                    body.position += Vector2.up * (surface - bottom);
                     body.gravityScale = 0f;
+                    // A centre above the surface is not yet Wet. Honour deliberate
+                    // diving throughout entry instead of snapping the feet back up.
+                    if (input.y < -.01f && !jump)
+                    {
+                        body.velocity = new Vector2(input.x * 3f, input.y * 2.5f);
+                        return true;
+                    }
+                    body.position += Vector2.up * (surface - bottom);
                     body.velocity = new Vector2(input.x * 3f, jump ? 4f : 0f);
                     return true;
                 }
@@ -379,11 +401,17 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         foreach(var flower in activeFlowers)if(flower.HasBlueCell(playerCell))return false;
         // Blue paper freezes at its current shape and position.
         var blocks=new List<PrototypeFallingBlock>(sceneBlocks);
-        foreach(var flower in activeFlowers) blocks.AddRange(flower.BlueBlocks);
+        var attached = new HashSet<PrototypeFallingBlock>();
+        foreach(var flower in activeFlowers)
+        {
+            blocks.AddRange(flower.BlueBlocks);
+            attached.UnionWith(flower.BondedBlue);
+        }
         foreach(var block in blocks) block.GetComponent<BoxCollider>().enabled=false;
         Physics.SyncTransforms(); var occupied=new HashSet<Vector2Int>();
         foreach(var block in blocks)
         {
+            if (attached.Contains(block)) continue;
             var state=block.CurrentState; if(state.Lost || (state.Water&&!block.EnterableBlue)) continue;
             var cell=Vector2Int.RoundToInt(state.Position); var shape=block.GetComponent<BoxCollider>();
             var center=new Vector3(cell.x,block.transform.position.y,cell.y)+block.transform.TransformVector(shape.center);

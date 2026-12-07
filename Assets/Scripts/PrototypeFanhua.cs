@@ -110,7 +110,7 @@ internal sealed class PrototypeFanhua
     public int Axis => expansionDirection==Vector2Int.zero ? 0 : expansionDirection.x!=0?1:2;
 
     public bool PressesPlate(Vector2Int cell) =>
-        Axis != 0 && Contains(cell, end) && ColorAt(cell) == TileColor.Yellow;
+        Axis != 0 && (OverlapsPaper(cell) || HasBlueCell(cell));
 
     public Vector2Int AnchorCell => anchor;
     public Vector2Int EndCell => end;
@@ -131,6 +131,10 @@ internal sealed class PrototypeFanhua
     public string PaletteHint => new[]{"A · directional","B · reversed","C · red/yellow","D · blue above red"}[paletteMode];
 
     public bool IsInitial => Axis==0 && paletteMode==0;
+    public IEnumerable<Vector2Int> FoldedCells
+    {
+        get { if(Axis==0) foreach(var cell in Footprint(end)) yield return cell; }
+    }
 
     public void Restore(State state)
     {
@@ -413,13 +417,13 @@ internal sealed class PrototypeFanhua
     public bool HasBlueCell(Vector2Int cell)
     {
         if(Axis==0)return false;
-        if(TouchesBondedBlue(cell))return true;
+        if(HasBondedBlueRibbon)return TouchesBondedBlue(cell);
         var chain=new List<PrototypeFallingBlock>(blue);chain.Sort((a,b)=>(Axis==1?blueOrigins[a].x:blueOrigins[a].y).CompareTo(Axis==1?blueOrigins[b].x:blueOrigins[b].y));
         for(int i=0;i<chain.Count;i++)
         {
             if(chain[i].CurrentState.Lost||!chain[i].CurrentState.Water)continue;
             if(Vector2Int.RoundToInt(chain[i].CurrentState.Position)==cell)return true;
-            if(i>0&&!chain[i-1].CurrentState.Lost&&OnBlueSpan(cell,chain[i-1].CurrentState.Position,chain[i].CurrentState.Position))return true;
+
         }
         return false;
     }
@@ -720,7 +724,16 @@ internal sealed class PrototypeFanhua
             var wallCollider = wall.GetComponent<BoxCollider>();
             walls.Add(wallCollider);
             if (folded)
+            {
+                var foldedProxy = new GameObject("Folded flower footprint");
+                foldedProxy.transform.SetParent(platform, false);
+                foldedProxy.transform.position = (Vector2)cell;
+                var foldedShape = foldedProxy.AddComponent<BoxCollider2D>();
+                foldedShape.size = new Vector2(.94f, 1f);
+                yellowShapes.Add(foldedShape);
+                objects.Add(foldedProxy);
                 continue;
+            }
 
             TileColor color = ColorAt(cell);
             if (color == TileColor.Blue)
@@ -885,7 +898,7 @@ internal sealed class PrototypeFanhua
                 if((filled.Contains(tile)||broken.Contains(tile))&&World(redGridCells[tile])==wall.transform.position){consumed=true;break;}
             bool showWall = !platformMode && !blueWalls.Contains(wall) && !consumed;
             wall.enabled = showWall;
-            wall.GetComponent<Renderer>().enabled = showWall && Axis==0;
+            wall.GetComponent<Renderer>().enabled = Axis==0;
         }
         foreach (GameObject tile in red)
             tile.GetComponent<Renderer>().enabled = !filled.Contains(tile) && !broken.Contains(tile);

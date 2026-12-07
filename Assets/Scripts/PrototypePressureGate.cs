@@ -68,7 +68,7 @@ public sealed class PrototypePressureGate : MonoBehaviour
         if (flowerPlate != null)
         {
             var cell = Vector2Int.RoundToInt(new Vector2(flowerPlate.position.x, flowerPlate.position.z));
-            flowerPressed = System.Array.Exists(flowers, flower => acceptAnyPaper ? flower.Axis!=0 && flower.OverlapsPaper(cell) : flower.PressesPlate(cell));
+            flowerPressed = System.Array.Exists(flowers, flower => flower.PressesPlate(cell));
         }
         PaperPressed=flowerPressed;
         StonePressed=false;
@@ -90,7 +90,7 @@ public sealed class PrototypePressureGate : MonoBehaviour
         if(closePlate!=null)
         {
             var cell=Vector2Int.RoundToInt(new Vector2(closePlate.position.x,closePlate.position.z));
-            ClosePressed=System.Array.Exists(flowers,flower=>flower.Axis!=0&&flower.OverlapsPaper(cell));
+            ClosePressed=System.Array.Exists(flowers,flower=>flower.PressesPlate(cell));
             open &= !ClosePressed;
             UpdatePlateVisual(closePlate,ClosePressed);
         }
