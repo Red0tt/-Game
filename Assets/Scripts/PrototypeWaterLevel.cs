@@ -327,6 +327,35 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     }
     internal bool Swim(Rigidbody2D body,Vector2 input,bool jump)
     {
+        // Catch downward motion at the upper surface before the character centre
+        // reaches water. Side entry and movement already inside water stay free.
+        if (!Wet(body.position) && body.velocity.y <= 0f)
+        {
+            var shape = body.GetComponent<Collider2D>();
+            if (shape != null)
+            {
+                float bottom = shape.bounds.min.y;
+                float nextBottom = bottom + body.velocity.y * Time.fixedDeltaTime
+                    + Physics2D.gravity.y * Time.fixedDeltaTime * Time.fixedDeltaTime;
+                float surface = float.NegativeInfinity;
+                // Sweep in small steps so fast falls cannot tunnel through thin ribbons.
+                int steps = Mathf.Max(1, Mathf.CeilToInt((bottom - nextBottom) / .01f));
+                for (int i = 0; i <= steps; i++)
+                {
+                    float y = Mathf.Lerp(bottom + .02f, nextBottom, (float)i / steps);
+                    if (!Wet(new Vector2(body.position.x, y))) continue;
+                    surface = y + .02f;
+                    break;
+                }
+                if (!float.IsNegativeInfinity(surface))
+                {
+                    body.position += Vector2.up * (surface - bottom);
+                    body.gravityScale = 0f;
+                    body.velocity = new Vector2(input.x * 3f, jump ? 4f : 0f);
+                    return true;
+                }
+            }
+        }
         if(!Wet(body.position)) return false;
         // The character can crawl through the blue paper, without buoyancy or automatic ascent.
         body.gravityScale=0;
