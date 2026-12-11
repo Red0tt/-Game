@@ -65,6 +65,14 @@ public static class ValidateWaterLevel
         for(int i=0;i<5;i++)drop.Step();
         Check(drop.Cooled(new Vector2Int(4,4))&&!drop.Cooled(new Vector2Int(5,4))&&Mathf.Abs(drop.TotalSpent-1)<.0001f,
             "vertical fall consumes one unit and cools only the target fire");Balance(drop,"vertical cooling");
+        var upperFire=new Vector2Int(4,4);
+        var blueBelow=new Unit02WaterSimulation(new RectInt(0,0,9,9),new[]{upperFire+Vector2Int.down},true);
+        blueBelow.AddFire(upperFire);
+        blueBelow.SetSolids(new[]{upperFire+Vector2Int.up,upperFire+Vector2Int.down*2});
+        blueBelow.Step();
+        Check(blueBelow.Cooled(upperFire)&&blueBelow.TotalSpent>.999f&&blueBelow.TotalWater<.001f,
+            "cohesive blue under red cools it even with a blocked top");
+        Balance(blueBelow,"red over blue cooling");
         var sealedTop=new Unit02WaterSimulation(new RectInt(0,0,9,9),new[]{new Vector2Int(3,4)});
         sealedTop.AddFire(new Vector2Int(4,4));sealedTop.SetSolids(new[]{new Vector2Int(4,5),new Vector2Int(3,3)});
         for(int i=0;i<30;i++)sealedTop.Step();

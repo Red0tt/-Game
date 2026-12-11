@@ -2,11 +2,16 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public sealed class FanhuaLevelPainter : EditorWindow
 {
     static readonly string[] Labels={"地板","固定黄块","蓝块","红刺↑","红刺↓","红刺←","红刺→","可推灰箱","翻花基部","开关","门","出口","出生点","擦除"};
     FanhuaLevelLayout layout;int brush;bool painting=true,rectangle,addFloor;Vector2 scroll;Vector2Int? dragStart,lastCell;int strokeGroup;
+    private const double MapFlashPeriod = .45;
+    private double mapFlashStart = double.NegativeInfinity;
+    private bool flashOrigin;
+
     [MenuItem("Fanhua/关卡画板")]
     public static void Open()
     {
@@ -15,30 +20,64 @@ public sealed class FanhuaLevelPainter : EditorWindow
         var window=CreateInstance<FanhuaLevelPainter>();window.titleContent=new GUIContent("翻花关卡画板");
         window.minSize=new Vector2(340,520);window.ShowUtility();
     }
-    void OnEnable(){SceneView.duringSceneGui+=SceneGUI;Undo.undoRedoPerformed+=Refresh;FindLayout();}
+    void OnEnable(){SceneView.duringSceneGui+=SceneGUI;Undo.undoRedoPerformed+=Refresh;EditorSceneManager.activeSceneChangedInEditMode+=OnSceneChanged;EditorApplication.playModeStateChanged+=OnPlayModeChanged;FindLayout();}
     void OnFocus(){FindLayout();}
-    void OnDisable(){SceneView.duringSceneGui-=SceneGUI;Undo.undoRedoPerformed-=Refresh;}
+    void OnDisable(){EditorApplication.update-=UpdateMapFlash;SceneView.duringSceneGui-=SceneGUI;Undo.undoRedoPerformed-=Refresh;EditorSceneManager.activeSceneChangedInEditMode-=OnSceneChanged;EditorApplication.playModeStateChanged-=OnPlayModeChanged;}
     void Refresh(){Repaint();SceneView.RepaintAll();}
-    void FindLayout(){if(layout==null)layout=FindObjectOfType<FanhuaLevelLayout>();}
+    void OnInspectorUpdate()
+    {
+        if(layout!=null&&FanhuaLevelAuthoring.SynchronizeScene(layout))Refresh();
+    }
+    void OnSelectionChange(){Repaint();}
+    void OnPlayModeChanged(PlayModeStateChange state)
+    {
+        if(state==PlayModeStateChange.EnteredEditMode)
+        {
+            layout=null;
+            dragStart=null;
+            lastCell=null;
+            FindLayout();
+        }
+        Refresh();
+    }
+    void OnSceneChanged(Scene previous, Scene next)
+    {
+        layout=null;dragStart=null;lastCell=null;scroll=Vector2.zero;
+        mapFlashStart=double.NegativeInfinity;
+        FindLayout();
+        Refresh();
+    }
+    void FindLayout()
+    {
+        var scene=SceneManager.GetActiveScene();
+        if(layout!=null&&layout.gameObject.scene==scene)return;
+        layout=null;
+        if(!scene.isLoaded)return;
+        foreach(var root in scene.GetRootGameObjects())
+        {
+            layout=root.GetComponentInChildren<FanhuaLevelLayout>(true);
+            if(layout!=null)break;
+        }
+    }
     int campaignIndex;
-    bool CampaignScene => System.Array.IndexOf(CampaignFlow.Paths, UnityEngine.SceneManagement.SceneManager.GetActiveScene().path)>0;
+    bool CampaignScene => System.Array.IndexOf(CampaignFlow.Paths, SceneManager.GetActiveScene().path)>0;
     void CampaignControls()
     {
-        EditorGUILayout.LabelField("StartMenu 第一页 · 原场景编辑",EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("StartMenu 第一页 · 主线关卡",EditorStyles.boldLabel);
         var names=new string[CampaignFlow.Paths.Length-1];
         for(int i=0;i<names.Length;i++)names[i]=System.IO.Path.GetFileNameWithoutExtension(CampaignFlow.Paths[i+1]);
         campaignIndex=EditorGUILayout.Popup("主线关卡",campaignIndex,names);
-        if(GUILayout.Button("加载选中主线关卡"))
+        if(GUILayout.Button("打开并编辑选中关卡"))
         {
             if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 EditorSceneManager.OpenScene(CampaignFlow.Paths[campaignIndex+1],OpenSceneMode.Single);
-                layout=null;FindLayout();painting=false;
+                FindLayout();
+                GUIUtility.ExitGUI();
             }
         }
         if(!CampaignScene)return;
-        EditorGUILayout.HelpBox("此关卡以原场景对象为数据源。选择物体后在下方或 Inspector 修改位置、机关引用、出生位置和通关参数；保存不会重新生成布局。新增机关时需同步玩家组件中的引用。",MessageType.Info);
-        if(GUILayout.Button("保存当前主线关卡"))EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        if(GUILayout.Button("保存当前主线关卡"))EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
         if(GUILayout.Button("保存并从 StartMenu 第一页测试"))
         {
             if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -47,34 +86,138 @@ public sealed class FanhuaLevelPainter : EditorWindow
                 EditorApplication.isPlaying=true;
             }
         }
+    }
+    void SceneObjectControls()
+    {
+        var scene=SceneManager.GetActiveScene();
+        EditorGUILayout.LabelField("场景对象编辑",EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox("在 Hierarchy 或 Scene 里选中要修改的对象。可以在画板调整位置，或打开 Inspector 编辑组件和机关引用。",MessageType.Info);
         var selected=Selection.activeGameObject;
-        if(selected!=null&&selected.scene==UnityEngine.SceneManagement.SceneManager.GetActiveScene())
+        if(selected==null||selected.scene!=scene)selected=null;
+        var target=(GameObject)EditorGUILayout.ObjectField("编辑对象",selected,typeof(GameObject),true);
+        if(target!=selected&&target!=null&&target.scene==scene)
         {
-            EditorGUILayout.LabelField("选中对象："+selected.name,EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox("在 Scene 中移动对象；点击下方按钮查看并修改全部组件参数。",MessageType.None);
-            if(GUILayout.Button("在 Inspector 编辑选中对象"))EditorApplication.ExecuteMenuItem("Window/General/Inspector");
+            Selection.activeGameObject=target;
+            selected=target;
+        }
+        if(selected==null)return;
+
+        var transform=selected.transform;
+        EditorGUI.BeginChangeCheck();
+        var position=EditorGUILayout.Vector3Field("局部位置",transform.localPosition);
+        if(EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(transform,"移动关卡对象");
+            transform.localPosition=position;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(transform);
+        }
+        if(GUILayout.Button("在 Inspector 编辑选中对象"))EditorApplication.ExecuteMenuItem("Window/General/Inspector");
+    }
+    static void FlowerPositionField(SerializedProperty property, string label)
+    {
+        EditorGUILayout.LabelField(label);
+        var position=property.vector2IntValue;
+        using(new EditorGUI.IndentLevelScope())
+        {
+            EditorGUI.BeginChangeCheck();
+            position.x=EditorGUILayout.DelayedIntField("X",position.x);
+            position.y=EditorGUILayout.DelayedIntField("Z",position.y);
+            if(EditorGUI.EndChangeCheck())property.vector2IntValue=position;
+        }
+    }
+    static IEnumerable<SerializedObject> SceneFlowerSettings()
+    {
+        foreach(var root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            foreach(var player in root.GetComponentsInChildren<PrototypePlayer>())
+            {
+                var settings=new SerializedObject(player);
+                if(settings.FindProperty("enableFanhuaTest").boolValue)yield return settings;
+                else settings.Dispose();
+            }
+        }
+    }
+    void SceneFlowerControls()
+    {
+        foreach(var settings in SceneFlowerSettings())
+        {
+            using(settings)
+            {
+                EditorGUILayout.LabelField("翻花基部 · "+settings.targetObject.name,EditorStyles.boldLabel);
+                FlowerPositionField(settings.FindProperty("fanhuaAnchor"),"主翻花左下格");
+                var additional=settings.FindProperty("additionalFanhuaAnchors");
+                for(int i=0;i<additional.arraySize;i++)
+                    FlowerPositionField(additional.GetArrayElementAtIndex(i),$"翻花 {i+2} 左下格");
+                if(settings.ApplyModifiedProperties())SceneView.RepaintAll();
+            }
+        }
+    }
+    void LayoutFlowerControls(SerializedObject settings)
+    {
+        var cells=settings.FindProperty("cells");
+        int flowerIndex=0;
+        for(int i=0;i<layout.cells.Count;i++)
+        {
+            if(layout.cells[i].kind!=FanhuaCellKind.Flower)continue;
+
+            if(flowerIndex==0)EditorGUILayout.LabelField("翻花基部位置",EditorStyles.boldLabel);
+            var label=flowerIndex==0?"主翻花左下格":$"翻花 {flowerIndex+1} 左下格";
+            FlowerPositionField(cells.GetArrayElementAtIndex(i).FindPropertyRelative("position"),label);
+            flowerIndex++;
         }
     }
     void OnGUI()
     {
-        scroll=EditorGUILayout.BeginScrollView(scroll);EditorGUILayout.LabelField("选材料 → Scene彩色预览 → 应用后生成物体",EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("编辑模式中使用。左键涂画，Shift+左键擦除，Ctrl/Cmd+Z撤回。1格=1单位；地板和材料分为两层，擦地板请选“地板”并按Shift。画板改动以“应用”为准，直接移动生成物体会在下次应用时被替换。",MessageType.Info);
-        using(new EditorGUI.DisabledScope(EditorApplication.isPlaying))
+        bool playing=EditorApplication.isPlayingOrWillChangePlaymode;
+        if(playing)
+        {
+            EditorGUILayout.HelpBox("Unity 正在试玩。停止试玩后即可编辑当前关卡。",MessageType.Info);
+            if(GUILayout.Button("停止试玩并返回关卡编辑"))
+            {
+                EditorApplication.isPlaying=false;
+                GUIUtility.ExitGUI();
+            }
+        }
+        scroll=EditorGUILayout.BeginScrollView(scroll);
+        using(new EditorGUI.DisabledScope(playing))
         {
             CampaignControls();
-            if(CampaignScene){EditorGUILayout.EndScrollView();return;}
+            if(CampaignScene&&layout==null)
+            {
+                SceneFlowerControls();
+                SceneObjectControls();
+                EditorGUILayout.EndScrollView();
+                return;
+            }
+            EditorGUILayout.LabelField("选材料 → Scene彩色预览 → 应用后生成物体",EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("编辑模式中使用。左键涂画，Shift+左键擦除，Ctrl/Cmd+Z撤回。1格=1单位；地板和材料分为两层，擦地板请选“地板”并按Shift。画板改动用“应用”写入场景。生成对象可在 Scene 或 Hierarchy 移动、复制和删除，组件参数在 Inspector 修改。",MessageType.Info);
             layout=(FanhuaLevelLayout)EditorGUILayout.ObjectField("关卡布局",layout,typeof(FanhuaLevelLayout),true);
             if(layout==null)
             {
+                SceneFlowerControls();
                 if(GUILayout.Button("寻找当前关卡布局"))FindLayout();
                 if(GUILayout.Button("新建空白关卡"))NewRoom();EditorGUILayout.EndScrollView();return;
             }
-            var so=new SerializedObject(layout);so.Update();EditorGUILayout.PropertyField(so.FindProperty("origin"),new GUIContent("地图左下格"));EditorGUILayout.PropertyField(so.FindProperty("size"),new GUIContent("地图格数"));EditorGUILayout.PropertyField(so.FindProperty("fallInterval"),new GUIContent("下落一格的秒数"));
-            EditorGUILayout.PropertyField(so.FindProperty("palette"),new GUIContent("翻花初始配色 0=A"));EditorGUILayout.PropertyField(so.FindProperty("requireOneStoneAndOnePaper"),new GUIContent("两个开关需一灰一黄纸"));so.ApplyModifiedProperties();
+            if(Event.current.type==EventType.Layout)FanhuaLevelAuthoring.SynchronizeScene(layout);
+            var so=new SerializedObject(layout);so.Update();MapField(so.FindProperty("origin"),"地图左下格",true);MapField(so.FindProperty("size"),"地图格数",false);EditorGUILayout.PropertyField(so.FindProperty("fallInterval"),new GUIContent("下落一格的秒数"));
+            EditorGUILayout.PropertyField(so.FindProperty("palette"),new GUIContent("翻花初始配色 0=A"));LayoutFlowerControls(so);
+            if(so.ApplyModifiedProperties())SceneView.RepaintAll();
             painting=EditorGUILayout.ToggleLeft("开启Scene画笔（关闭后可正常选物体）",painting);rectangle=EditorGUILayout.ToggleLeft("拖矩形填充",rectangle);addFloor=EditorGUILayout.ToggleLeft("放材料时同时补地板",addFloor);
             int next=GUILayout.SelectionGrid(brush,Labels,3,GUILayout.MinHeight(150));if(next!=brush){brush=next;SceneView.RepaintAll();}
             if(brush==(int)FanhuaCellKind.Flower)EditorGUILayout.HelpBox("翻花占2×2，放置点是左下格。首朵为主翻花；在旁边留出拉伸站位与地板。",MessageType.None);
-            if(brush==(int)FanhuaCellKind.Door||brush==(int)FanhuaCellKind.Switch)EditorGUILayout.HelpBox("当前支持一组门：两个开关控制所有门格。长门直接拖矩形。配对规则可在上面切换。",MessageType.None);
+            int switches=layout.cells.FindAll(cell=>cell.kind==FanhuaCellKind.Switch).Count;
+            int doors=layout.cells.FindAll(cell=>cell.kind==FanhuaCellKind.Door).Count;
+            if(doors>0||switches>0||brush==(int)FanhuaCellKind.Door||brush==(int)FanhuaCellKind.Switch)
+            {
+                EditorGUILayout.LabelField($"网格门组 · {doors} 格门 / {switches} 个开关",EditorStyles.boldLabel);
+                EditorGUILayout.HelpBox("所有门格共用一组开关。用画笔增减开关，全部压住时开门。",MessageType.None);
+                so.Update();
+                using(new EditorGUI.DisabledScope(switches<2))
+                {
+                    EditorGUILayout.PropertyField(so.FindProperty("requireOneStoneAndOnePaper"),new GUIContent("至少两个不同开关分别由灰石和黄纸压住"));
+                }
+                so.ApplyModifiedProperties();
+            }
             using(new EditorGUILayout.HorizontalScope())
             {
                 if(GUILayout.Button("俯视并对准地图"))Focus();
@@ -85,6 +228,22 @@ public sealed class FanhuaLevelPainter : EditorWindow
             {
                 if(GUILayout.Button("应用布局到场景",GUILayout.Height(30)))Apply(false);
                 if(GUILayout.Button("应用并试玩",GUILayout.Height(30)))Apply(true);
+            }
+            var selected=Selection.activeGameObject;
+            if(selected!=null&&layout.sceneCells.Exists(binding=>binding.sceneObject==selected))
+            {
+                EditorGUILayout.LabelField("选中对象 · "+selected.name,EditorStyles.boldLabel);
+                if(GUILayout.Button("在 Inspector 编辑组件参数"))EditorApplication.ExecuteMenuItem("Window/General/Inspector");
+            }
+            else if(selected!=null&&selected!=layout.gameObject&&selected.scene==layout.gameObject.scene&&
+                brush<Labels.Length-1&&brush!=(int)FanhuaCellKind.Flower&&
+                !layout.transform.IsChildOf(selected.transform)&&selected.transform!=layout.transform.Find(FanhuaLevelAuthoring.GeneratedName))
+            {
+                if(GUILayout.Button("将选中对象添加为"+Labels[brush]))
+                {
+                    try{FanhuaLevelAuthoring.RegisterSceneCell(layout,selected,(FanhuaCellKind)brush);Refresh();}
+                    catch(System.InvalidOperationException errorMessage){ShowNotification(new GUIContent(errorMessage.Message));}
+                }
             }
             if(GUILayout.Button("新建空白关卡"))NewRoom();
             EditorGUILayout.HelpBox("改完按Ctrl/Cmd+S保存。想做新关卡，先用File → Save As另存场景，再画，避免覆盖第五关。退出Play后继续编辑。",MessageType.None);
@@ -124,18 +283,112 @@ public sealed class FanhuaLevelPainter : EditorWindow
     {
         SetCell(layout,at,brush,erase,addFloor);EditorUtility.SetDirty(layout);EditorSceneManager.MarkSceneDirty(layout.gameObject.scene);
     }
+    static void DrawFlowerBase(Vector2Int anchor)
+    {
+        var center=new Vector3(anchor.x+.5f,.5f,anchor.y+.5f);
+        using(new Handles.DrawingScope(ColorFor(FanhuaCellKind.Flower)))
+        {
+            Handles.DrawWireCube(center,new Vector3(2f,1f,2f));
+            Handles.Label(center+Vector3.up*.55f,$"翻花基部  X {anchor.x}  Z {anchor.y}");
+        }
+    }
+    void DrawFlowerBases()
+    {
+        if(layout!=null&&layout.gameObject.scene==SceneManager.GetActiveScene())
+        {
+            foreach(var cell in layout.cells)
+                if(cell.kind==FanhuaCellKind.Flower)DrawFlowerBase(cell.position);
+            return;
+        }
+
+        foreach(var settings in SceneFlowerSettings())
+        {
+            using(settings)
+            {
+                DrawFlowerBase(settings.FindProperty("fanhuaAnchor").vector2IntValue);
+                var additional=settings.FindProperty("additionalFanhuaAnchors");
+                for(int i=0;i<additional.arraySize;i++)
+                    DrawFlowerBase(additional.GetArrayElementAtIndex(i).vector2IntValue);
+            }
+        }
+    }
+    void MapField(SerializedProperty property,string label,bool isOrigin)
+    {
+        var content=new GUIContent(label);
+        var rect=EditorGUILayout.GetControlRect(true,EditorGUI.GetPropertyHeight(property,content));
+        var input=Event.current;
+        if(input.type==EventType.MouseDown&&input.button==0&&rect.Contains(input.mousePosition))
+        {
+            flashOrigin=isOrigin;
+            mapFlashStart=EditorApplication.timeSinceStartup;
+            EditorApplication.update-=UpdateMapFlash;
+            EditorApplication.update+=UpdateMapFlash;
+            SceneView.RepaintAll();
+        }
+        EditorGUI.PropertyField(rect,property,content);
+    }
+
+    void UpdateMapFlash()
+    {
+        if(EditorApplication.timeSinceStartup-mapFlashStart>=2*MapFlashPeriod)
+            EditorApplication.update-=UpdateMapFlash;
+        SceneView.RepaintAll();
+    }
+
+    void DrawMapBounds()
+    {
+        if(layout==null||layout.gameObject.scene!=SceneManager.GetActiveScene())return;
+        var origin=layout.origin;
+        var size=layout.size;
+        if(size.x<=0||size.y<=0)return;
+
+        float x=origin.x-.5f,z=origin.y-.5f;
+        const float y=.08f;
+        double elapsed=EditorApplication.timeSinceStartup-mapFlashStart;
+        bool bright=elapsed<2*MapFlashPeriod&&elapsed%MapFlashPeriod<MapFlashPeriod*.5;
+        var outline=new Color(.1f,.8f,1f,bright&&!flashOrigin?.95f:.45f);
+        using(new Handles.DrawingScope(outline))
+            Handles.DrawAAPolyLine(bright&&!flashOrigin?5f:2f,
+                new Vector3(x,y,z),new Vector3(x+size.x,y,z),new Vector3(x+size.x,y,z+size.y),
+                new Vector3(x,y,z+size.y),new Vector3(x,y,z));
+
+        if(bright&&flashOrigin)
+        {
+            var corners=new[]{new Vector3(x,y,z),new Vector3(x+1,y,z),
+                new Vector3(x+1,y,z+1),new Vector3(x,y,z+1)};
+            Handles.DrawSolidRectangleWithOutline(corners,new Color(1f,.8f,.1f,.5f),Color.yellow);
+            Handles.Label(new Vector3(origin.x,y,origin.y),$"地图左下格  X {origin.x}  Z {origin.y}");
+        }
+    }
+
     void SceneGUI(SceneView view)
     {
-        if(layout==null||EditorApplication.isPlaying||!painting)return;
+        if(EditorApplication.isPlaying)return;
+        if(Event.current.type==EventType.Repaint)
+        {
+            DrawFlowerBases();
+            var previousDepthTest=Handles.zTest;
+            try
+            {
+                Handles.zTest=UnityEngine.Rendering.CompareFunction.Always;
+                DrawMapBounds();
+            }
+            finally
+            {
+                Handles.zTest=previousDepthTest;
+            }
+        }
+        if(layout==null||layout.gameObject.scene!=SceneManager.GetActiveScene()||!painting)return;
         var bounds=new RectInt(layout.origin,layout.size);var e=Event.current;
         for(int x=bounds.xMin;x<=bounds.xMax;x++){Handles.color=new Color(.2f,.3f,.4f,.2f);Handles.DrawLine(new Vector3(x-.5f,.02f,bounds.yMin-.5f),new Vector3(x-.5f,.02f,bounds.yMax-.5f));}
         for(int z=bounds.yMin;z<=bounds.yMax;z++){Handles.color=new Color(.2f,.3f,.4f,.2f);Handles.DrawLine(new Vector3(bounds.xMin-.5f,.02f,z-.5f),new Vector3(bounds.xMax-.5f,.02f,z-.5f));}
         foreach(var cell in layout.cells)
         {
+            if(cell.kind==FanhuaCellKind.Flower)continue;
             var center=new Vector3(cell.position.x,.06f,cell.position.y);var color=ColorFor(cell.kind);color.a=cell.kind==FanhuaCellKind.Floor?.12f:.65f;
             var corners=new[]{center+new Vector3(-.46f,0,-.46f),center+new Vector3(-.46f,0,.46f),center+new Vector3(.46f,0,.46f),center+new Vector3(.46f,0,-.46f)};
             Handles.DrawSolidRectangleWithOutline(corners,color,Color.clear);
-            if(cell.kind==FanhuaCellKind.Spawn||cell.kind==FanhuaCellKind.Exit||cell.kind==FanhuaCellKind.Flower||cell.kind==FanhuaCellKind.Switch)Handles.Label(center,Labels[(int)cell.kind]);
+            if(cell.kind==FanhuaCellKind.Spawn||cell.kind==FanhuaCellKind.Exit||cell.kind==FanhuaCellKind.Switch)Handles.Label(center,Labels[(int)cell.kind]);
         }
         if(e.alt)return;
         HandleUtility.AddDefaultControl(GUIUtility.GetControlID(FocusType.Passive));

@@ -110,7 +110,7 @@ internal sealed class PrototypeFanhua
     public int Axis => expansionDirection==Vector2Int.zero ? 0 : expansionDirection.x!=0?1:2;
 
     public bool PressesPlate(Vector2Int cell) =>
-        Axis != 0 && (OverlapsPaper(cell) || HasBlueCell(cell));
+        Axis == 0 ? Contains(cell, end) : OverlapsPaper(cell) || HasBlueCell(cell);
 
     public Vector2Int AnchorCell => anchor;
     public Vector2Int EndCell => end;
@@ -190,8 +190,12 @@ internal sealed class PrototypeFanhua
         int min=horizontal?area.xMin:area.yMin,max=horizontal?area.xMax:area.yMax;
         var proposed=new Dictionary<int,int>();
         for(int i=min;i<max;i++)proposed[i]=ExtensionOffset(i);
+        var savedDirection = expansionDirection;
+        if (Axis == 0)
+            expansionDirection = new Vector2Int(System.Math.Sign(delta.x), System.Math.Sign(delta.y));
         end=target;offsets.Clear();foreach(var pair in proposed)offsets.Add(pair.Key,pair.Value);
         bool valid=PaperClearsSolids(solids,pullingPlayer,false);
+        expansionDirection = savedDirection;
         end=savedEnd;offsets.Clear();foreach(var pair in savedOffsets)offsets.Add(pair.Key,pair.Value);
         return valid;
     }
@@ -209,17 +213,52 @@ internal sealed class PrototypeFanhua
         if(platformMode)return false;
         if(TryBendDetachedBlue(player,step,solids,actor,apply,out bool blueContact))return true;
         if(blueContact)return false;
-        if(!Contains(player+step,end)&&!TouchesBondedBlue(player+step))return false;
+        if(!Contains(player+step,end)&&!OccupiesBlueGridCell(player+step))return false;
         if(Axis==0)return false;
         var axis=PullAxis(end);
         if(step==axis)return false; // The base cannot translate the flower.
         if(step==-axis)
         {
-            // Compress from the moving end, without returning to the folded base.
+            // Compress from the moving end. The last push closes the fixed base.
             int station=Axis==1?end.x:end.y;
             var contact=originalCells.TryGetValue(player+step,out var hitCell)?hitCell:player+step;
             if((Axis==1?contact.x:contact.y)!=station)return false;
             var target=end+step;
+            var baseArea = Area(anchor);
+            if (Area(target).size == baseArea.size)
+            {
+                var savedEnd = end;
+                var savedDirection = expansionDirection;
+                end = anchor;
+                expansionDirection = Vector2Int.zero;
+                bool clearsBase = ValidateEdit(player+step, solids, actor);
+                end = savedEnd;
+                expansionDirection = savedDirection;
+                if (!clearsBase)
+                    return false;
+
+                if (apply)
+                {
+                    var folded = Capture();
+                    RemoveRetractedBlue(default);
+                    end = anchor;
+                    expansionDirection = Vector2Int.zero;
+                    offsets.Clear();
+                    if (folded.Released || blue.Exists(block => block.CurrentState.Water ||
+                            block.CurrentState.Lost || block.CurrentState.Gray))
+                    {
+                        released = true;
+                        Build(true);
+                    }
+                    else
+                    {
+                        released = false;
+                        Build();
+                    }
+                    SetMode(false);
+                }
+                return true;
+            }
             if(Area(target).size!=Area(end).size- (Axis==1?Vector2Int.right:Vector2Int.up))return false;
             bool bondedBlue=HasBondedBlueRibbon;
             var before=Capture();var oldEnd=end;var previous=new Dictionary<int,int>(offsets);
@@ -229,7 +268,15 @@ internal sealed class PrototypeFanhua
             offsets.Remove(station);offsets[newTip]=tipOffset;
             var area=Area(end);int min=Axis==1?area.xMin:area.yMin,max=Axis==1?area.xMax:area.yMax;
             valid=valid&&PropagateOffsets(newTip,min,max)&&LengthFor(end)<=10&&ValidateEdit(player+step,solids,actor,bondedBlue);
-            if(valid&&apply){RebuildKeepingMaterials(before);return true;}
+            if(valid&&apply)
+            {
+                var proposedOffsets=new Dictionary<int,int>(offsets);
+                offsets.Clear();foreach(var pair in previous)offsets.Add(pair.Key,pair.Value);
+                RemoveRetractedBlue(area);
+                offsets.Clear();foreach(var pair in proposedOffsets)offsets.Add(pair.Key,pair.Value);
+                RebuildKeepingMaterials(before);
+                return true;
+            }
             end=oldEnd;offsets.Clear();foreach(var pair in previous)offsets.Add(pair.Key,pair.Value);
             return valid;
         }
@@ -246,13 +293,13 @@ internal sealed class PrototypeFanhua
         {int d=Mathf.Abs(cell.x-player.x)+Mathf.Abs(cell.y-player.y);if(d<nearest){nearest=d;chosen=cell;}}
         if(Contains(player+step,end)){chosen=player+step;nearest=1;}
         else if(Contains(player-step,end)){chosen=player-step;nearest=1;} // Pull the contacted strip behind the actor before considering side neighbours.
-        if(nearest>1&&TouchesBondedBlue(player+step))
+        if(nearest>1&&OccupiesBlueGridCell(player+step))
         {
             foreach(var cell in new List<Vector2Int>(Footprint(end,true)))
                 if((Axis==1?cell.x==player.x+step.x:cell.y==player.y+step.y)&&ColorAt(cell)==TileColor.Blue){chosen=cell;nearest=1;break;}
         }
         if(nearest>1)return false;
-        bool pushing=Contains(player+step,end)||TouchesBondedBlue(player+step);
+        bool pushing=Contains(player+step,end)||OccupiesBlueGridCell(player+step);
         var original=originalCells[chosen];int station=Axis==1?original.x:original.y;
         // The original two-cell base is permanently anchored.
         if(IsBaseStation(station))return false;
@@ -262,6 +309,11 @@ internal sealed class PrototypeFanhua
         var area=Area(end);int min=Axis==1?area.xMin:area.yMin;int max=Axis==1?area.xMax:area.yMax;
         var previousOffsets=new Dictionary<int,int>(offsets);
         offsets[station]=next;
+        // Move the flat section on the free side together so it ends in a plateau.
+        int outward = Axis == 1 ? expansionDirection.x : expansionDirection.y;
+        for (int free = station + outward; free >= min && free < max &&
+             !IsBaseStation(free) && OffsetAt(free) == old; free += outward)
+            offsets[free] = next;
         bool valid=true;
         // Edit the contacted section. Propagation only moves neighbours when the
         // one-cell slope limit requires it; straightening a tip must not drag an
@@ -310,6 +362,11 @@ internal sealed class PrototypeFanhua
         var area=Area(end);int min=Axis==1?area.xMin:area.yMin,max=Axis==1?area.xMax:area.yMax;
         foreach(var cell in cells)
         {
+            if(Axis==0)
+            {
+                if(bounds.Intersects(new Bounds(new Vector3(cell.x,cell.y,0),Vector3.one)))return true;
+                continue;
+            }
             var original=originalCells[cell];int station=Axis==1?original.x:original.y;
             int left=BoundaryShift(station,min,max),right=BoundaryShift(station+1,min,max);
             Vector2 a,b,c,d;
@@ -371,7 +428,26 @@ internal sealed class PrototypeFanhua
     }
     public IEnumerable<PrototypeFallingBlock> BondedBlue
     {get {foreach(var block in blue)if(IsBondedBlue(block))yield return block;}}
-    private bool HasBondedBlueRibbon => blue.Count>0&&blue.TrueForAll(IsBondedBlue);
+    private bool HasBondedBlueRibbon
+    {
+        get
+        {
+            if(Axis==0)return false;
+            var area=Area(end);
+            int min=Axis==1?area.xMin:area.yMin;
+            int max=Axis==1?area.xMax:area.yMax;
+            if(blue.Count!=max-min)return false;
+            var stations=new HashSet<int>();
+            foreach(var block in blue)
+            {
+                if(!IsBondedBlue(block))return false;
+                var origin=blueOrigins[block];
+                int station=Axis==1?origin.x:origin.y;
+                if(station<min||station>=max||!stations.Add(station))return false;
+            }
+            return true;
+        }
+    }
 
     private bool AttachedBlueAt(Vector2Int original,Vector2Int position)
     {
@@ -414,6 +490,27 @@ internal sealed class PrototypeFanhua
         return false;
     }
 
+    private readonly List<Vector2[]> gridBlueRibbonSections=new List<Vector2[]>();
+
+    public bool OccupiesBlueGridCell(Vector2Int cell)
+    {
+        if(Axis==0)return false;
+        if(HasBlueCell(cell))return true;
+        foreach(var block in blue)
+        {
+            var state=block.CurrentState;
+            if(!state.Lost&&!state.Gray&&!state.Plugged&&Vector2Int.RoundToInt(state.Position)==cell)
+                return true;
+        }
+        if(blue.Exists(block=>block.CurrentState.Water||block.CurrentState.Lost))return false;
+
+        var bounds=new Bounds(new Vector3(cell.x,cell.y,0),new Vector3(.62f,.62f,1));
+        foreach(var section in gridBlueRibbonSections)
+            if(TriangleHits(section[0],section[1],section[2],bounds)||
+               TriangleHits(section[0],section[2],section[3],bounds))return true;
+        return false;
+    }
+
     public bool HasBlueCell(Vector2Int cell)
     {
         if(Axis==0)return false;
@@ -436,7 +533,7 @@ internal sealed class PrototypeFanhua
         int bridgeOther=-1;
         if(chosen<0)
             for(int i=1;i<chain.Count;i++)
-                if(!chain[i-1].CurrentState.Lost&&!chain[i].CurrentState.Lost&&OnBlueSpan(player+step,chain[i-1].CurrentState.Position,chain[i].CurrentState.Position))
+                if(chain[i-1].CurrentState.Water&&chain[i].CurrentState.Water&&!chain[i-1].CurrentState.Lost&&!chain[i].CurrentState.Lost&&OnBlueSpan(player+step,chain[i-1].CurrentState.Position,chain[i].CurrentState.Position))
                 {chosen=i;bridgeOther=i-1;break;}
         if(chosen<0)return false;
         var origin=blueOrigins[chain[chosen]];int station=Axis==1?origin.x:origin.y;
@@ -522,7 +619,14 @@ internal sealed class PrototypeFanhua
             Vector2 rest=original+(Axis==1?Vector2Int.up:Vector2Int.right)*OffsetAt(station);
             Vector2 displacement=block.CurrentState.Position-rest;
             // Preserve designed folds, but never stretch a seam between independently moved blocks.
-            if(previousDisplacement.HasValue&&(displacement-previousDisplacement.Value).sqrMagnitude>.0001f)Flush();
+            if(run.Count>0)
+            {
+                var last=run[run.Count-1];
+                var position=block.CurrentState.Position;
+                float along=Axis==1?position.x-last.x:position.y-last.z;
+                if(!previousDisplacement.HasValue||(displacement-previousDisplacement.Value).sqrMagnitude>.0001f||
+                    Mathf.Abs(along-1f)>.01f)Flush();
+            }
             previousDisplacement=displacement;
             positive=Axis==1?original.y>anchor.y:original.x==anchor.x;
             var p=block.CurrentState.Position;
@@ -530,6 +634,27 @@ internal sealed class PrototypeFanhua
             if(run.Count==0||run[run.Count-1]!=center)run.Add(center);
         }
         Flush();
+    }
+
+    private void RemoveRetractedBlue(RectInt retainedArea)
+    {
+        for(int i=blue.Count-1;i>=0;i--)
+        {
+            var block=blue[i];
+            var original=blueOrigins[block];
+            int station=Axis==1?original.x:original.y;
+            var attachedCell=original+(Axis==1?Vector2Int.up:Vector2Int.right)*OffsetAt(station);
+            var state=block.CurrentState;
+            if(retainedArea.Contains(original)||state.Lost||state.Gray||
+                Vector2.Distance(state.Position,attachedCell)>.01f)continue;
+
+            blue.RemoveAt(i);
+            blueOrigins.Remove(block);
+            objects.Remove(block.gameObject);
+            block.DestroyFootprint();
+            block.gameObject.SetActive(false);
+            Object.Destroy(block.gameObject);
+        }
     }
 
     private void RebuildKeepingMaterials(State before)
@@ -607,7 +732,14 @@ internal sealed class PrototypeFanhua
         return new RectInt(min, max - min + Vector2Int.one);
     }
 
-    private bool Contains(Vector2Int cell, Vector2Int target) {foreach(var candidate in Footprint(target,true))if(candidate==cell)return true;return false;}
+    private bool Contains(Vector2Int cell, Vector2Int target)
+    {
+        bool contains = false;
+        // Enumerating the full footprint also refreshes the world-to-strip lookup.
+        foreach (var candidate in Footprint(target, true))
+            contains |= candidate == cell;
+        return contains;
+    }
 
     private IEnumerable<Vector2Int> Footprint(Vector2Int target,bool materialOnly=false,bool previewBondedBlue=false)
     {
@@ -616,7 +748,7 @@ internal sealed class PrototypeFanhua
         {
             bool horizontal=Axis==0?target.y==anchor.y:Axis==1;
             int station=horizontal?cell.x:cell.y;
-            int shift=ExtensionOffset(station);
+            int shift=Axis==0 && target==anchor ? 0 : ExtensionOffset(station);
             var mapped=cell+(horizontal?Vector2Int.up:Vector2Int.right)*shift;
             originalCells[mapped]=cell;
             if(materialOnly && Axis!=0)
@@ -700,7 +832,7 @@ internal sealed class PrototypeFanhua
         objects.Clear();
         if(keepFluid)foreach(var source in blue)objects.Add(source.gameObject);
         walls.Clear();
-        blueWalls.Clear();
+        blueWalls.Clear();gridBlueRibbonSections.Clear();
         if(!keepFluid){blue.Clear();blueOrigins.Clear();}
         red.Clear();
         redProjections.Clear();
@@ -824,12 +956,23 @@ internal sealed class PrototypeFanhua
         for(int band=0;band<2;band++)
         {
             var obj=new GameObject("Continuous paper band",typeof(MeshFilter),typeof(MeshRenderer));obj.transform.SetParent(world,false);
-            var mesh=FanhuaPaperMesh.Ribbon(centers,band==0);obj.GetComponent<MeshFilter>().sharedMesh=mesh;ribbonMeshes.Add(mesh);
+            var mesh=FanhuaPaperMesh.Ribbon(centers,band==0,Axis==1);obj.GetComponent<MeshFilter>().sharedMesh=mesh;ribbonMeshes.Add(mesh);
             obj.GetComponent<Renderer>().sharedMaterial=material;
             var sample=Axis==1?new Vector2Int(min,anchor.y+1-band):new Vector2Int(anchor.x+band,min);
             int shift=offsets.TryGetValue(min,out int v)?v:0;sample+= (Axis==1?Vector2Int.up:Vector2Int.right)*shift;
             var color=ColorAt(sample);Tint(obj.GetComponent<Renderer>(),color==TileColor.Blue?new Color(.24f,.49f,.81f):color==TileColor.Yellow?new Color(.98f,.79f,.3f):new Color(.79f,.27f,.33f),0);
             objects.Add(obj);ribbonViews.Add(obj);ribbonColors[obj]=color;
+            if(color==TileColor.Blue)
+            {
+                Vector2 lateral=Axis==1?Vector2.up:Vector2.left;
+                if(band!=0)lateral=-lateral;
+                for(int i=1;i<centers.Count;i++)
+                {
+                    var a=new Vector2(centers[i-1].x,centers[i-1].z);
+                    var b=new Vector2(centers[i].x,centers[i].z);
+                    gridBlueRibbonSections.Add(new[]{a,b,b+lateral,a+lateral});
+                }
+            }
             if(color==TileColor.Yellow)
             {
                 var proxy=new GameObject("Continuous yellow silhouette");proxy.transform.SetParent(platform,false);
@@ -972,7 +1115,8 @@ internal sealed class PrototypeFanhua
                     continue;
 
                 Vector3 center = new Vector3(cell.x, 0f, cell.y) + centerOffset;
-                if (Physics.CheckBox(center, halfSize, Quaternion.identity, solids, QueryTriggerInteraction.Ignore) ||
+                if (System.Array.Exists(flowers, flower => flower.PressesPlate(cell)) ||
+                    Physics.CheckBox(center, halfSize, Quaternion.identity, solids, QueryTriggerInteraction.Ignore) ||
                     (!block.CanHangInGrid && !PrototypePushBox.HasFloorSupport(center, halfSize, solids)))
                     continue;
 
@@ -1046,9 +1190,10 @@ internal sealed class PrototypeFanhua
             block.DiscardBelow(bottomEdge);
     }
 
-    public bool IsDangerous(CapsuleCollider2D player, ContactPoint2D[] contacts)
+    public bool IsDangerous(CapsuleCollider2D player, ContactPoint2D[] contacts, float shieldHeight)
     {
         Bounds bounds = player.bounds;
+        bounds.min = new Vector3(bounds.min.x, Mathf.Max(bounds.min.y, shieldHeight), bounds.min.z);
         foreach (GameObject tile in red)
         {
             Vector3 p = tile.transform.position;
@@ -1089,7 +1234,7 @@ internal sealed class PrototypeFanhua
         return true;
     }
 
-    public void ResolveUnsupportedRed()
+    public void ResolveUnsupportedRed(Unit02WaterSimulation simulation=null)
     {
         if(!platformMode)return;
         foreach(var tile in red)
@@ -1097,19 +1242,24 @@ internal sealed class PrototypeFanhua
             if(filled.Contains(tile)||broken.Contains(tile))continue;
             var cell=redGridCells[tile];
             Vector2? support = null;
-            foreach(var candidate in YellowCells)
-                if(Mathf.Abs(candidate.x-cell.x)+Mathf.Abs(candidate.y-cell.y)==1)
-                {support=candidate;break;}
-            if(!support.HasValue)
-                foreach(var block in blue)
-                {
-                    var state=block.CurrentState;
-                    var delta=state.Position-(Vector2)cell;
-                    if(!state.Lost && !state.Water &&
-                        ((Mathf.Abs(delta.x)<.01f && Mathf.Abs(Mathf.Abs(delta.y)-1)<.01f) ||
-                         (Mathf.Abs(delta.y)<.01f && Mathf.Abs(Mathf.Abs(delta.x)-1)<.01f)))
-                    {support=state.Position;break;}
-                }
+            if(simulation!=null)
+                support=simulation.FindRedSupport(cell);
+            else
+            {
+                foreach(var candidate in YellowCells)
+                    if(Mathf.Abs(candidate.x-cell.x)+Mathf.Abs(candidate.y-cell.y)==1)
+                    {support=candidate;break;}
+                if(!support.HasValue)
+                    foreach(var block in blue)
+                    {
+                        var state=block.CurrentState;
+                        var delta=state.Position-(Vector2)cell;
+                        if(!state.Lost&&!state.Water&&
+                            ((Mathf.Abs(delta.x)<.01f&&Mathf.Abs(Mathf.Abs(delta.y)-1)<.01f)||
+                             (Mathf.Abs(delta.y)<.01f&&Mathf.Abs(Mathf.Abs(delta.x)-1)<.01f)))
+                        {support=state.Position;break;}
+                    }
+            }
             if(!support.HasValue){Break(tile);continue;}
             // Spikes face away from the edge that actually supports them.
             var outward=((Vector2)cell-support.Value).normalized;

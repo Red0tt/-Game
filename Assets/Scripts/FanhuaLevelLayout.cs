@@ -21,6 +21,26 @@ public sealed class FanhuaLevelLayout : MonoBehaviour
     public bool requireOneStoneAndOnePaper=true;
     public List<Cell> cells=new List<Cell>();
 
+#if UNITY_EDITOR
+    [Serializable] public struct SceneCell
+    {
+        public GameObject sceneObject;
+        public Cell cell;
+    }
+    [HideInInspector] public List<SceneCell> sceneCells=new List<SceneCell>();
+
+    [Serializable] public sealed class SceneSettings
+    {
+        public Vector2Int origin, size;
+        public int palette;
+        public float fallInterval;
+        public bool pairMaterials;
+        public Vector2Int[] anchors;
+    }
+    [HideInInspector] public SceneSettings sceneSettings;
+    [HideInInspector] public List<GameObject> appliedObjects=new List<GameObject>();
+#endif
+
     // Scene objects can also be duplicated/moved manually in the Unity editor.
     // Derive runtime registration from those objects, without rebuilding the layout.
     public void CollectSceneMaterials(out BoxCollider[] walls,out PrototypeFallingBlock[] blue)

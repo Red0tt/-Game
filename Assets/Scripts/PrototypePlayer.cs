@@ -135,6 +135,8 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private GameObject platformPhysics;
     private BoxCollider2D[] projectedBoxes;
+    private float[] boxStepHeights;
+    private float[] boxStepSpeeds;
     private Rigidbody2D platformBody;
     private CapsuleCollider2D platformShape;
     private PhysicsMaterial2D platformPlayerMaterial;
@@ -154,6 +156,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             if(projectedSolids[i]!=null) UpdateProjection(platformSolids[i],projectedSolids[i]);
     }
     public PlayerMode Mode { get; private set; }
+    internal Bounds PlatformBounds => platformShape.bounds;
     internal void RequestLabModeSwitch(){switchRequested=true;}
     internal void ConfigureLabPalette(int value){initialFanhuaPalette=Mathf.Clamp(value,0,3);}
 
@@ -355,17 +358,24 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             switchRequested = false;
             Snapshot before = CaptureState();
             PlayerMode nextMode = Mode == PlayerMode.Grid ? PlayerMode.Platform : PlayerMode.Grid;
+            bool airborneReturn = false;
             if (nextMode == PlayerMode.Grid)
             {
-                Vector3 position = body.position;
-                body.position = new Vector3(Mathf.Round(position.x), spawnPosition.y, Mathf.Round(position.z));
-                if (waterLevel != null && !HasSupport(body.position))
+                Vector2 position = platformBody.position;
+                var cell = Vector2Int.RoundToInt(position);
+                if (waterLevel != null)
                 {
-                    body.position = position;
-                    waterLevel.RejectReturn(false);
-                    jumpRequested = false;
-                    return;
+                    airborneReturn = !IsPlatformGrounded() && !waterLevel.Wet(position);
+                    // A jump clear of the surface can enter the grid row above it.
+                    if (airborneReturn && cell.y < position.y && IsBlueGridCell(cell))
+                        cell.y = Mathf.CeilToInt(position.y);
+                    if (!gridBounds.Contains(cell) || waterLevel.Wet(position) || IsBlueGridCell(cell))
+                    {
+                        waterLevel.RejectReturn(true);
+                        return;
+                    }
                 }
+                body.position = new Vector3(cell.x, spawnPosition.y, cell.y);
             }
             EndAction();
             if (nextMode == PlayerMode.Platform)
@@ -389,15 +399,16 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             if (nextMode == PlayerMode.Grid)
             {
                 var cell = new Vector2Int((int)body.position.x, (int)body.position.z);
-                if (waterLevel != null)
+                entryValid = !IsBlueGridCell(cell) && TrySnapPushBoxes();
+                if (entryValid && waterLevel != null)
                 {
                     // No nearest-cell relocation for water or for the player.
                     capsule.enabled = false;
                     entryValid = waterLevel.TryMapBlocksToGrid(fallingBlocks, flowers, groundLayers, gridBounds, cell)
-                        && HasSupport(body.position) && !HasGridOverlap(body.position);
+                        && (airborneReturn || HasSupport(body.position)) && !HasGridOverlap(body.position);
                     capsule.enabled = true;
                 }
-                else
+                else if (entryValid)
                     entryValid = PrototypeFanhua.TryPlaceFallingBlocks(fallingBlocks, flowers, groundLayers, gridBounds, cell)
                         && TryResolveGridEntry();
             }
@@ -412,7 +423,10 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
             history.Push(before);
             if (Mode == PlayerMode.Grid)
+            {
+                RefreshGates();
                 CheckGridSupport();
+            }
             jumpRequested = false;
             return;
         }
@@ -427,24 +441,70 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private bool HasPlatformFailure()
     {
-        if ((waterLevel != null && waterLevel.IsDangerous(platformShape.bounds)) ||
-            System.Array.Exists(flowers, flower => flower.IsDangerous(platformShape, platformContacts)) ||
-            platformBody.position.y < fallLimit ||
-            (projectedSpikeBed != null && platformShape.IsTouching(projectedSpikeBed)))
-            return true;
-
         int count = platformShape.GetContacts(platformContacts);
+        float shieldHeight = float.NegativeInfinity;
         for (int i = 0; i < count; i++)
         {
             ContactPoint2D contact = platformContacts[i];
+            Collider2D other = contact.collider == platformShape ? contact.otherCollider : contact.collider;
+            int boxIndex = System.Array.IndexOf(projectedBoxes, other as BoxCollider2D);
+            bool graySupport = boxIndex >= 0 || System.Array.Exists(fallingBlocks,
+                block => block.CurrentState.Gray && block.WaterShape == other) ||
+                (waterLevel != null && waterLevel.IsStoneProjection(other));
+            if (contact.normal.y >= 0.5f && graySupport)
+                shieldHeight = Mathf.Max(shieldHeight, other.bounds.max.y + 0.002f);
+
             if (contact.normal.y > -0.5f)
                 continue;
+
+            if (boxIndex >= 0 && (boxStepSpeeds[boxIndex] < -0.01f ||
+                other.attachedRigidbody.position.y < boxStepHeights[boxIndex] - 0.001f))
+                return true;
 
             foreach (PrototypeFallingBlock block in fallingBlocks)
                 if (block.FellOnto(contact))
                     return true;
         }
-        return false;
+
+        Bounds exposedBody = platformShape.bounds;
+        exposedBody.min = new Vector3(exposedBody.min.x,
+            Mathf.Max(exposedBody.min.y, shieldHeight), exposedBody.min.z);
+        return (waterLevel != null && (waterLevel.StoneCrushedPlayer || waterLevel.IsDangerous(exposedBody))) ||
+            System.Array.Exists(flowers, flower => flower.IsDangerous(platformShape, platformContacts, shieldHeight)) ||
+            platformBody.position.y < fallLimit ||
+            (projectedSpikeBed != null && platformShape.IsTouching(projectedSpikeBed));
+    }
+
+    private bool TrySnapPushBoxes()
+    {
+        foreach (PrototypePushBox box in boxes)
+        {
+            Vector3 position = box.Position;
+            var shape = box.GetComponent<BoxCollider>();
+            Bounds bounds = shape.bounds;
+            var cell = Vector2Int.RoundToInt(new Vector2(position.x, position.z));
+            shape.enabled = false;
+            bool placed = false;
+            int highestRow = Mathf.CeilToInt(position.z);
+            for (; cell.y <= highestRow; cell.y++)
+            {
+                Vector3 target = new Vector3(cell.x, position.y, cell.y);
+                if (!gridBounds.Contains(cell) ||
+                    System.Array.Exists(flowers, flower => flower.PressesPlate(cell)) ||
+                    Physics.CheckBox(bounds.center + target - position, bounds.extents - Vector3.one * .01f,
+                        Quaternion.identity, groundLayers, QueryTriggerInteraction.Ignore))
+                    continue;
+
+                box.Position = target;
+                placed = true;
+                break;
+            }
+            shape.enabled = true;
+            Physics.SyncTransforms();
+            if (!placed)
+                return false;
+        }
+        return true;
     }
 
     private void RespawnAfterFailure()
@@ -474,6 +534,8 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
 
         projectedBoxes = new BoxCollider2D[boxes.Length];
+        boxStepHeights = new float[boxes.Length];
+        boxStepSpeeds = new float[boxes.Length];
         for (int i = 0; i < boxes.Length; i++)
         {
             var projection = new GameObject(boxes[i].name + " footprint");
@@ -686,6 +748,12 @@ public sealed partial class PrototypePlayer : MonoBehaviour
 
     private void UpdatePlatformMovement()
     {
+        for (int i = 0; i < projectedBoxes.Length; i++)
+        {
+            var stone = projectedBoxes[i].attachedRigidbody;
+            boxStepHeights[i] = stone.position.y;
+            boxStepSpeeds[i] = stone.velocity.y;
+        }
         Snapshot beforeSwim = waterLevel != null && activeAction == ActionKind.None &&
             !waitForMoveRelease && (moveInput != Vector2.zero || jumpRequested) ? CaptureState() : null;
         if (waterLevel != null && waterLevel.Swim(platformBody, moveInput, jumpRequested))
@@ -814,7 +882,12 @@ public sealed partial class PrototypePlayer : MonoBehaviour
                 if(waterLevel!=null&&!waterLevel.CanEditFlower(i))break;
                 if(!flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,false)){ReportPaperEditFailure(flowers[i]);continue;}
                 var beforeEdit=CaptureState();
-                if(flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,true)){history.Push(beforeEdit);if(flowers[i].LastEditMovesActor)body.position=position+direction;}
+                if(flowers[i].TryShiftStrip(playerCell,editStep,groundLayers,capsule,true))
+                {
+                    history.Push(beforeEdit);
+                    if(waterLevel!=null)waterLevel.SynchronizePaper(flowers);
+                    if(flowers[i].LastEditMovesActor&&!IsBlueGridCell(playerCell+editStep))body.position=position+direction;
+                }
                 EndAction();RefreshGates();break;
             }
             return;
@@ -827,7 +900,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             if(HasSupport(position) && waterLevel.TryPushStone(pushCell+pushStep,pushStep,groundLayers,false))
             {
                 var beforeStone=CaptureState();
-                if(waterLevel.TryPushStone(pushCell+pushStep,pushStep,groundLayers,true))
+                if(!IsBlueGridCell(pushCell+pushStep) && waterLevel.TryPushStone(pushCell+pushStep,pushStep,groundLayers,true))
                 {history.Push(beforeStone);body.position=cell;pullFlower=-1;pullDirection=Vector2Int.zero;}
             }
             EndAction();RefreshGates();Physics.SyncTransforms();CheckGridSupport();return;
@@ -840,7 +913,10 @@ public sealed partial class PrototypePlayer : MonoBehaviour
                 var beforePush=CaptureState();
                 if(flowers[i].TryPush(pushCell,pushStep,groundLayers,capsule,true))
                 {
-                    history.Push(beforePush);if(flowers[i].LastEditMovesActor)body.position=cell;pullFlower=-1;pullDirection=Vector2Int.zero;
+                    history.Push(beforePush);
+                    if(waterLevel!=null)waterLevel.SynchronizePaper(flowers);
+                    if(flowers[i].LastEditMovesActor&&!IsBlueGridCell(pushCell+pushStep))body.position=cell;
+                    pullFlower=-1;pullDirection=Vector2Int.zero;
                     EndAction();RefreshGates();Physics.SyncTransforms();CheckGridSupport();return;
                 }
             }
@@ -880,6 +956,18 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             return;
         }
 
+        if (pulls)
+        {
+            pulled.SetEnd(nextEnd);
+            if(waterLevel!=null)waterLevel.SynchronizePaper(flowers);
+            if (IsBlueGridCell(currentCell+step))
+            {
+                RestoreState(before);
+                waitForMoveRelease=false;
+                return;
+            }
+        }
+
         if (before != null)
             history.Push(before);
         activeAction = kind;
@@ -896,12 +984,11 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         {
             pullDirection = step;
             pullFlower = selected;
-            pulled.SetEnd(nextEnd);
             if (teachFanhuaDirections)
                 RecordFanhuaDirection(step);
             Physics.SyncTransforms();
         }
-        if (box != null || pulls)
+        if (box != null || falling != null || pulls)
         {
             RefreshGates();
             Physics.SyncTransforms();
@@ -995,13 +1082,18 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             groundLayers, QueryTriggerInteraction.Ignore);
     }
 
+    private bool IsBlueGridCell(Vector2Int cell)
+    {
+        return System.Array.Exists(flowers, flower => flower.OccupiesBlueGridCell(cell))
+            || (waterLevel != null && waterLevel.HasBlueGridCell(cell));
+    }
+
     // A single box can occupy the target cell and be pushed. Any other obstacle blocks it.
     private bool HasObstacle(Vector3 position, out PrototypePushBox box, out PrototypeFallingBlock falling)
     {
         box = null;
         falling = null;
-        if(Mode==PlayerMode.Grid&&flowers!=null)
-            foreach(var flower in flowers)if(flower.HasBlueCell(Vector2Int.RoundToInt(new Vector2(position.x,position.z))))return true;
+        var cell = Vector2Int.RoundToInt(new Vector2(position.x, position.z));
         foreach (Collider obstacle in GridOverlaps(position))
         {
             if (box != null || falling != null)
@@ -1009,7 +1101,9 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             if (!obstacle.TryGetComponent(out box) && !obstacle.TryGetComponent(out falling))
                 return true;
         }
-        return false;
+        if (Mode != PlayerMode.Grid) return false;
+        if (System.Array.Exists(flowers, flower => flower.OccupiesBlueGridCell(cell))) return true;
+        return falling == null && waterLevel != null && waterLevel.HasBlueGridCell(cell);
     }
 
     private Collider[] GridOverlaps(Vector3 position)
@@ -1024,7 +1118,7 @@ public sealed partial class PrototypePlayer : MonoBehaviour
     {
         if(Mode==PlayerMode.Grid&&waterLevel!=null)waterLevel.SynchronizePaper(flowers);
         foreach (PrototypePressureGate gate in gates)
-            gate.Refresh(boxes, flowers);
+            gate.Refresh(boxes, flowers, fallingBlocks);
         RefreshWaterProjections();
     }
 
@@ -1079,6 +1173,8 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             var stone = projectedBoxes[i].attachedRigidbody;
             stone.position = new Vector2(boxes[i].Position.x, boxes[i].Position.z);
             stone.velocity = Vector2.zero;
+            boxStepHeights[i] = stone.position.y;
+            boxStepSpeeds[i] = 0f;
         }
         platformBody.simulated = true;
         platformBody.position = new Vector2(body.position.x, body.position.z);

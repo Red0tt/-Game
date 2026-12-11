@@ -24,6 +24,8 @@ public sealed class Unit02WaterSimulation
     public IEnumerable<Vector2Int> Cells => state.Cells.Keys;
     public IEnumerable<Vector2Int> FireCells => state.Fires.Keys;
     public IEnumerable<Vector2Int> StoneCells => state.Stones.Values;
+    private readonly List<Vector2Int> fallenStoneCells = new List<Vector2Int>();
+    internal IReadOnlyList<Vector2Int> FallenStoneCells => fallenStoneCells;
     public int TickCount => state.Tick;
     public bool CohesiveBlue => state.CohesiveBlue;
 
@@ -33,21 +35,32 @@ public sealed class Unit02WaterSimulation
         state = new State { CohesiveBlue=cohesiveBlue, Anchors = (Vector2Int[])anchors.Clone(), Spent = new float[SourceCount], Lost = new float[SourceCount] };
         for(int i=0;i<SourceCount;i++) Add(anchors[i],i,1f);
     }
-    public void IncludeSources(Vector2Int[] anchors)
+    internal void UpdateSources(Vector2Int[] anchors,int[] previousIndices)
     {
-        if(anchors.Length<=SourceCount)return;
-        int oldCount=SourceCount;var old=state;var order=new int[anchors.Length];var used=new HashSet<int>();
-        for(int i=0;i<anchors.Length;i++)
-        {order[i]=-1;for(int j=0;j<oldCount;j++)if(!used.Contains(j)&&old.Anchors[j]==anchors[i]){order[i]=j;used.Add(j);break;}}
-        for(int j=0;j<oldCount;j++)if(!used.Contains(j))
-            for(int i=0;i<order.Length;i++)if(order[i]<0){order[i]=j;used.Add(j);break;}
-        // Sources already emitted remain represented; fresh paper adds only its own water.
-        state=new State{Anchors=(Vector2Int[])anchors.Clone(),Spent=new float[anchors.Length],Lost=new float[anchors.Length],Fires=old.Fires,Stones=old.Stones,SettledStones=old.SettledStones,Tick=old.Tick,CohesiveBlue=old.CohesiveBlue};
+        bool sameOrder=anchors.Length==SourceCount;
+        for(int i=0;sameOrder&&i<previousIndices.Length;i++)sameOrder=previousIndices[i]==i;
+        if(sameOrder)return;
+
+        var old=state;
         SourceCount=anchors.Length;
+        state=new State{Anchors=(Vector2Int[])anchors.Clone(),Spent=new float[SourceCount],Lost=new float[SourceCount],
+            Fires=old.Fires,Stones=old.Stones,SettledStones=old.SettledStones,Tick=old.Tick,CohesiveBlue=old.CohesiveBlue};
         foreach(var pair in old.Cells)
-        {var amounts=new float[SourceCount];for(int i=0;i<SourceCount;i++)if(order[i]>=0)amounts[i]=pair.Value[order[i]];state.Cells.Add(pair.Key,amounts);}
+        {
+            var amounts=new float[SourceCount];
+            for(int i=0;i<SourceCount;i++)
+                if(previousIndices[i]>=0)amounts[i]=pair.Value[previousIndices[i]];
+            state.Cells.Add(pair.Key,amounts);
+        }
         for(int i=0;i<SourceCount;i++)
-        {if(order[i]>=0){state.Spent[i]=old.Spent[order[i]];state.Lost[i]=old.Lost[order[i]];}else Add(anchors[i],i,1);}
+        {
+            int previous=previousIndices[i];
+            if(previous<0){Add(anchors[i],i,1f);continue;}
+            state.Anchors[i]=old.Anchors[previous];
+            state.Spent[i]=old.Spent[previous];
+            state.Lost[i]=old.Lost[previous];
+        }
+        Clean();
     }
     private readonly List<Vector2Int> cohesiveLinks=new List<Vector2Int>();
     public void SetCohesiveLinks(IEnumerable<Vector2Int> links){cohesiveLinks.Clear();cohesiveLinks.AddRange(links);}
@@ -131,6 +144,35 @@ public sealed class Unit02WaterSimulation
         }
         state.Fires[fire]+=amount;
     }
+    private readonly HashSet<Vector2Int> flowerFireCells = new HashSet<Vector2Int>();
+    private static readonly Vector2Int[] RedSupportDirections =
+    {
+        Vector2Int.down, Vector2Int.left, Vector2Int.right, Vector2Int.up
+    };
+
+    internal void SetFlowerFireCells(IEnumerable<Vector2Int> cells)
+    {
+        flowerFireCells.Clear();
+        flowerFireCells.UnionWith(cells);
+    }
+
+    internal Vector2Int? FindRedSupport(Vector2Int fire)
+    {
+        foreach(var direction in RedSupportDirections)
+        {
+            var adjacent=fire+direction;
+            if(solid.Contains(adjacent)||state.Stones.ContainsValue(adjacent)||
+                (direction!=Vector2Int.up&&Depth(adjacent)>Epsilon))
+                return adjacent;
+        }
+        return null;
+    }
+
+    internal bool HasBlueBelowForCooling(Vector2Int fire)
+    {
+        var below=fire+Vector2Int.down;
+        return state.CohesiveBlue&&!solid.Contains(below)&&Depth(below)>Epsilon;
+    }
     private void Burn()
     {
         var fires=new List<Vector2Int>(state.Fires.Keys);
@@ -138,11 +180,14 @@ public sealed class Unit02WaterSimulation
         foreach(var fire in fires)
         {
             if(Cooled(fire)) continue;
-            // Only an attempted downward fall into the fire can form stone.
-            // Side/bottom contacts remain blocking and cannot spend water.
             var above=fire+Vector2Int.up;
-            if(solid.Contains(above)) continue;
-            Absorb(above,fire,1f-state.Fires[fire]);
+            // Incoming blue above a flower spike is a reagent, not its support.
+            if(!solid.Contains(above)&&(!flowerFireCells.Contains(fire)||FindRedSupport(fire).HasValue))
+                Absorb(above,fire,1f-state.Fires[fire]);
+            // Resolve direct contact between red paper and a whole blue block
+            // below it before the blue block can fall away.
+            if(HasBlueBelowForCooling(fire))
+                Absorb(fire+Vector2Int.down,fire,1f-state.Fires[fire]);
             // Numerical rounding must never pull water from unrelated cells.
             if(state.Fires[fire]>=1f-Epsilon)
             { state.Fires[fire]=1f; state.Stones[fire]=fire; }
@@ -236,6 +281,7 @@ public sealed class Unit02WaterSimulation
     }
     private void StepStones()
     {
+        fallenStoneCells.Clear();
         // Bottom-up order permits a stack to fall without interpenetrating.
         var origins=new List<Vector2Int>(state.Stones.Keys);
         origins.Sort((a,b)=>state.Stones[a].y.CompareTo(state.Stones[b].y));
@@ -244,6 +290,7 @@ public sealed class Unit02WaterSimulation
             var cell=state.Stones[origin]; var below=cell+Vector2Int.down;
             if(Blocked(below) || Depth(below)>.000001f) {state.SettledStones.Add(origin);continue;}
             state.SettledStones.Remove(origin);
+            fallenStoneCells.Add(below);
             if(Bounds.Contains(below)) state.Stones[origin]=below;
             else state.Stones.Remove(origin);
         }

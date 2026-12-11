@@ -16,6 +16,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         public bool Open;
         public float Clock;
         public Unit02WaterSimulation.State Fluid;
+        public int[] SourceIndices;
     }
     private Unit02WaterSimulation simulation;
     private PrototypePlayer player;
@@ -32,6 +33,10 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     private readonly List<GameObject> stoneProjections=new List<GameObject>();
     private Transform stonePhysicsRoot;
     private Material stoneMaterial;
+    internal bool StoneCrushedPlayer { get; private set; }
+
+    internal bool IsStoneProjection(Collider2D shape) =>
+        shape != null && stoneProjections.Contains(shape.gameObject);
     private bool platformMode;
     private float clock, hintUntil;
     private string message;
@@ -69,7 +74,12 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     {
         return true; // Frozen water does not lock the remaining paper structure.
     }
-    public State Capture() => new State { Open=SwitchOpen, Clock=clock, Fluid=simulation?.Capture() };
+    public State Capture()
+    {
+        var current = CurrentSources(flowers);
+        return new State { Open=SwitchOpen, Clock=clock, Fluid=simulation?.Capture(),
+            SourceIndices=sources.ConvertAll(source=>current.IndexOf(source)).ToArray() };
+    }
     public void Restore(State saved)
     {
         SwitchOpen=saved!=null && saved.Open; clock=saved?.Clock??0;
@@ -79,39 +89,45 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             simulation=new Unit02WaterSimulation(player.WaterGrid,saved.Fluid.Anchors);
             simulation.Restore(saved.Fluid);
         }
-        if (flowers != null) CollectSources(flowers);
+        sources.Clear();
+        if(simulation!=null)
+        {
+            var current=CurrentSources(flowers);
+            if(saved.SourceIndices==null) sources.AddRange(current);
+            else foreach(int index in saved.SourceIndices) sources.Add(current[index]);
+        }
         ApplyGate();
         if(sceneFire!=null) foreach(var fire in sceneFire) fire.SetCooling(simulation!=null ? simulation.FireProgress(fire.Cell) : 0);
         RenderStones();
         UpdatePools();RenderPools();
         foreach(var preview in sourcePreviews) preview.gameObject.SetActive(false);
     }
-    private void CollectSources(PrototypeFanhua[] activeFlowers)
+    private List<PrototypeFallingBlock> CurrentSources(PrototypeFanhua[] activeFlowers)
     {
-        flowers=activeFlowers;
-        sources.Clear();
-        foreach (var block in player.WaterSceneBlocks)
-            if (!block.StartsGray) sources.Add(block);
-        foreach(var flower in flowers) sources.AddRange(flower.BlueBlocks);
+        var current=new List<PrototypeFallingBlock>();
+        foreach(var block in player.WaterSceneBlocks)
+            if(!block.StartsGray)current.Add(block);
+        if(activeFlowers!=null)
+            foreach(var flower in activeFlowers)current.AddRange(flower.BlueBlocks);
+        return current;
     }
 
     private void Bind(PrototypeFanhua[] activeFlowers)
     {
-        CollectSources(activeFlowers);
-        if(simulation==null)
-        {
-            var anchors=new Vector2Int[sources.Count];
-            for(int i=0;i<sources.Count;i++) anchors[i]=Vector2Int.RoundToInt(sources[i].CurrentState.Position);
-            simulation=new Unit02WaterSimulation(player.WaterGrid,anchors,true);
-        }
+        flowers=activeFlowers;
+        var current=CurrentSources(activeFlowers);
+        var anchors=current.ConvertAll(source=>Vector2Int.RoundToInt(source.CurrentState.Position)).ToArray();
+        if(simulation==null)simulation=new Unit02WaterSimulation(player.WaterGrid,anchors,true);
+        else simulation.UpdateSources(anchors,current.ConvertAll(source=>sources.IndexOf(source)).ToArray());
+        sources.Clear();
+        sources.AddRange(current);
         var links=new List<Vector2Int>();
         foreach(var flower in flowers)foreach(var pair in flower.BlueLinks)links.Add(new Vector2Int(sources.IndexOf(pair.Key),sources.IndexOf(pair.Value)));
         simulation.SetCohesiveLinks(links);
-        simulation.IncludeSources(sources.ConvertAll(source=>Vector2Int.RoundToInt(source.CurrentState.Position)).ToArray());
         for(int i=0;i<sources.Count;i++)
         {
             var source=sources[i];source.EnterableBlue=true;
-            simulation.MoveSource(i,Vector2Int.RoundToInt(source.CurrentState.Position));
+            simulation.MoveSource(i,anchors[i]);
             if(simulation.Remaining(i)<.00001f) source.Discard();
             else if(!source.CurrentState.Lost) { source.SetWater(true); source.StopPhysics(); }
         }
@@ -119,9 +135,14 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     internal void SynchronizePaper(PrototypeFanhua[] activeFlowers)
     {
         if(simulation==null)return;
-        CollectSources(activeFlowers);
-        for(int i=0;i<Mathf.Min(sources.Count, simulation.SourceCount);i++)
-            simulation.MoveSource(i,Vector2Int.RoundToInt(sources[i].CurrentState.Position));
+        flowers=activeFlowers;
+        var current=CurrentSources(activeFlowers);
+        current.RemoveAll(source=>!sources.Contains(source));
+        var anchors=current.ConvertAll(source=>Vector2Int.RoundToInt(source.CurrentState.Position)).ToArray();
+        simulation.UpdateSources(anchors,current.ConvertAll(source=>sources.IndexOf(source)).ToArray());
+        sources.Clear();
+        sources.AddRange(current);
+        for(int i=0;i<sources.Count;i++)simulation.MoveSource(i,anchors[i]);
         RebuildTerrain();UpdatePools();RenderPools();
     }
     private void RebuildTerrain()
@@ -151,6 +172,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             foreach(var cell in flower.YellowCells) solid.Add(cell);
             foreach(var cell in flower.FireCells) {simulation.AddFire(cell);currentFire.Add(cell);}
         }
+        simulation.SetFlowerFireCells(currentFire);
         foreach(var fire in sceneFire) {simulation.AddFire(fire.Cell);currentFire.Add(fire.Cell);}
         foreach(var old in new List<Vector2Int>(simulation.FireCells))if(!currentFire.Contains(old))simulation.RemoveFire(old);
         simulation.SetSolids(solid);
@@ -158,7 +180,23 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     internal void Advance(float seconds,PrototypeFanhua[] activeFlowers)
     {
         Bind(activeFlowers); RebuildTerrain(); clock+=seconds;
-        while(clock>=flowInterval) { simulation.Step(); clock-=flowInterval; }
+        StoneCrushedPlayer = false;
+        while (clock >= flowInterval)
+        {
+            simulation.Step();
+            if (platformMode)
+            {
+                var body = player.PlatformBounds;
+                foreach (var cell in simulation.FallenStoneCells)
+                {
+                    var swept = new Bounds(new Vector3(cell.x, cell.y + .25f, 0f),
+                        new Vector3(.98f, 1.5f, 1f));
+                    if (body.center.y <= cell.y && swept.Intersects(body))
+                        StoneCrushedPlayer = true;
+                }
+            }
+            clock -= flowInterval;
+        }
         if(simulation.CohesiveBlue)
         {
             var attached = new HashSet<PrototypeFallingBlock>();
@@ -173,7 +211,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             }
         }
         ApplyCooling();
-        foreach(var flower in flowers){flower.ResolveUnsupportedRed();foreach(var cell in flower.BrokenFireCells)simulation.RemoveFire(cell);}
+        foreach(var flower in flowers){flower.ResolveUnsupportedRed(simulation);foreach(var cell in flower.BrokenFireCells)simulation.RemoveFire(cell);}
         for(int i=0;i<sources.Count;i++) if(simulation.Remaining(i)<.00001f) sources[i].Discard();
     }
     internal bool ContainsStone(Vector2Int cell)
@@ -197,7 +235,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     private void RenderStones()
     {
         var cells=simulation==null ? new List<Vector2Int>() : new List<Vector2Int>(simulation.StoneCells);
-        if(stoneMaterial==null) { stoneMaterial=new Material(Shader.Find("Standard")); stoneMaterial.color=Color.gray; }
+        if (stoneMaterial == null) stoneMaterial = Resources.Load<Material>("PaperStone");
         while(stoneViews.Count<cells.Count)
         {
             var obj=GameObject.CreatePrimitive(PrimitiveType.Cube); obj.name="Cooled red · falling gray solid";
@@ -332,7 +370,9 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         box.velocity = Vector2.zero;
     }
 
-    private bool Wet(Vector2 point)
+    internal bool HasBlueGridCell(Vector2Int cell) => simulation != null && simulation.Depth(cell) > .0001f;
+
+    internal bool Wet(Vector2 point)
     {
         foreach(var pool in pools)if(pool.Contains(point))return true;
         if(flowers!=null)foreach(var flower in flowers)if(flower.ContainsBondedBluePoint(point))return true;
@@ -392,7 +432,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             if(!fire.Cooled && body.Intersects(new Bounds(new Vector3(fire.Cell.x,fire.Cell.y,0),new Vector3(.98f,.98f,1)))) return true;
         return false;
     }
-    internal void RejectReturn(bool occupied) => Notify(occupied?"这里会与蓝块或墙重叠，请游到岸边再切换":"这里没有地板，请先回到有地板的岸边");
+    internal void RejectReturn(bool occupied) => Notify(occupied?"这里没有可切换的空格，请离开蓝块或墙面再试":"这里没有地板，请先回到有地板的岸边");
     internal void ReportPaperEditFailure(string text) => Notify(text);
     private void Notify(string text) { message=text; hintUntil=Time.unscaledTime+3; }
     internal bool TryMapBlocksToGrid(PrototypeFallingBlock[] sceneBlocks,PrototypeFanhua[] activeFlowers,
@@ -418,9 +458,15 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             var half=Vector3.Scale(shape.size,block.transform.lossyScale)*.5f-Vector3.one*.01f;
             if(!grid.Contains(cell) || cell==playerCell || !occupied.Add(cell) ||
                 Physics.CheckBox(center,half,Quaternion.identity,solids,QueryTriggerInteraction.Ignore)) return false;
+            if (state.Gray)
+            {
+                state.Position = cell;
+                block.RestoreWorldPosition(state);
+            }
             block.SetWaterView(false);
+            Physics.SyncTransforms();
         }
-        Physics.SyncTransforms(); return true;
+        return true;
     }
     private void OnGUI()
     {
@@ -440,7 +486,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
             if(Time.unscaledTime<hintUntil)GUI.Label(new Rect(0,100,Screen.width,26),message,hintStyle);
             return;
         }
-        string hint=gameObject.scene.name=="GrayFallPlaytest" ? "灰块实验 · 右Shift放水/暂停 · WASD移动 · Space跳跃 · Z撤回 · R重置" : platformMode?"第二单元 · W/S在蓝色翻花内钻行 · Space跃出 · 绿色岸边可切回2.5D":"第二单元 · 先背身拉翻花 / Q换色，再切入2D放水 · 蓝格整格下落、不流动";
+        string hint=gameObject.scene.name=="GrayFallPlaytest" ? "灰块实验 · 右Shift放水/暂停 · WASD移动 · Space跳跃 · Z撤回 · R重置" : platformMode?"第二单元 · W/S在蓝色翻花内钻行 · Space跃出 · 跳出蓝色翻花后可切回2.5D":"第二单元 · 先背身拉翻花 / Q换色，再切入2D放水 · 蓝格整格下落、不流动";
         if(gameObject.scene.name=="FanhuaMechanismLab")hint="专项测试：先在3D造形，再切2D测试钻入蓝色纸体；底部按钮切换组合";
         if(gameObject.scene.name.StartsWith("Connected"))hint="纸花庭院 · 展开前Q换色 · E+方向推拉截面 · 右Shift切换 · Esc返回庭院";
         GUI.Label(new Rect(0,44,Screen.width,28),hint,hintStyle);
@@ -458,7 +504,7 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
     {
         foreach(var obj in stoneViews)if(obj!=null)Destroy(obj);
         foreach(var obj in stoneProjections)if(obj!=null)Destroy(obj);
-        if(stoneMaterial!=null)Destroy(stoneMaterial);
+
         if(marker!=null) Destroy(marker); if(markerMaterial!=null) Destroy(markerMaterial);
         if(waterMaterial!=null) Destroy(waterMaterial); if(previewMaterial!=null) Destroy(previewMaterial);
         foreach(var preview in sourcePreviews) if(preview!=null) Destroy(preview.gameObject);
