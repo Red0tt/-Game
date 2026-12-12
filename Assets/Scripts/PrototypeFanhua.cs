@@ -207,28 +207,13 @@ internal sealed class PrototypeFanhua
         return distance;
     }
 
-    // Only a straight strip with its live blue material in place can retract.
-    private bool IsDisplaced()
-    {
-        foreach (int offset in offsets.Values)
-            if (offset != 0) return true;
-        foreach (var block in blue)
-        {
-            var state = block.CurrentState;
-            if (!state.Lost && !state.Gray &&
-                Vector2.Distance(state.Position, blueOrigins[block]) > .01f) return true;
-        }
-        return false;
-    }
-
     public bool TryPush(Vector2Int player,Vector2Int step,LayerMask solids,Collider actor,bool apply)
     {
         LastEditMovesActor=true;LastEditFailure=null;
         if(platformMode)return false;
-        if (Axis != 0 && step == -expansionDirection && IsDisplaced()) return false;
         if(TryBendDetachedBlue(player,step,solids,actor,apply,out bool blueContact))return true;
         if(blueContact)return false;
-        if(!Contains(player+step,end)&&!OccupiesBlueGridCell(player+step))return false;
+        if(!Contains(player+step,end)&&!OccupiesBlueGridCell(player+step)){LastEditFailure="No paper at requested contact";return false;}
         if(Axis==0)return false;
         var axis=PullAxis(end);
         if(step==axis)return false; // The base cannot translate the flower.
@@ -237,11 +222,12 @@ internal sealed class PrototypeFanhua
             // Compress from the moving end. The last push closes the fixed base.
             int station=Axis==1?end.x:end.y;
             var contact=originalCells.TryGetValue(player+step,out var hitCell)?hitCell:player+step;
-            if((Axis==1?contact.x:contact.y)!=station)return false;
+            if((Axis==1?contact.x:contact.y)!=station){LastEditFailure="Compression requires the moving end";return false;}
             var target=end+step;
             var baseArea = Area(anchor);
             if (Area(target).size == baseArea.size)
             {
+                if(OffsetAt(station)!=0){LastEditFailure="Straighten the last bend before folding";return false;}
                 var savedEnd = end;
                 var savedDirection = expansionDirection;
                 end = anchor;
@@ -356,7 +342,7 @@ internal sealed class PrototypeFanhua
             for(int neighbour=current-1;neighbour<=current+1;neighbour+=2)
             {
                 if(neighbour<min||neighbour>=max||Mathf.Abs(value-OffsetAt(neighbour))<=1)continue;
-                if(IsBaseStation(neighbour))return false;
+                if(IsBaseStation(neighbour)){LastEditFailure="Fixed base prevents slope propagation";return false;}
                 offsets[neighbour]=value-System.Math.Sign(value-OffsetAt(neighbour));pending.Enqueue(neighbour);
             }
         }
@@ -448,7 +434,7 @@ internal sealed class PrototypeFanhua
             var area=Area(end);
             int min=Axis==1?area.xMin:area.yMin;
             int max=Axis==1?area.xMax:area.yMax;
-            if(blue.Count!=max-min)return false;
+            if(blue.Count==0||blue.Count>max-min)return false;
             var stations=new HashSet<int>();
             foreach(var block in blue)
             {
@@ -456,6 +442,9 @@ internal sealed class PrototypeFanhua
                 var origin=blueOrigins[block];
                 int station=Axis==1?origin.x:origin.y;
                 if(station<min||station>=max||!stations.Add(station))return false;
+                // Stretch the intact anchored run over new yellow paper without adding water.
+                int outward=Axis==1?expansionDirection.x:expansionDirection.y;
+                if((outward>0?station-min:max-1-station)>=blue.Count)return false;
             }
             return true;
         }
@@ -683,9 +672,9 @@ internal sealed class PrototypeFanhua
             var expected=original+(Axis==1?Vector2Int.up:Vector2Int.right)*oldShift;
             if(Vector2.Distance(block.CurrentState.Position,expected)>.01f)continue;
             int mapped=Mathf.Clamp(station,min,max-1);
-            // The active end keeps its blue material when compressed or stretched.
+            // Unbonded water needs its active contact to follow the tip.
             int oldTip=Axis==1?before.End.x:before.End.y;
-            if(station==oldTip)mapped=Axis==1?end.x:end.y;
+            if(station==oldTip&&!IsBondedBlue(block))mapped=Axis==1?end.x:end.y;
             if(Axis==1)original.x=mapped;else original.y=mapped;
             var state=block.CurrentState;state.Position=original+(Axis==1?Vector2Int.up:Vector2Int.right)*OffsetAt(mapped);state.Velocity=Vector2.zero;
             blueOrigins[block]=original;block.RestoreWorldPosition(state);

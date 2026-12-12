@@ -143,7 +143,27 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         sources.Clear();
         sources.AddRange(current);
         for(int i=0;i<sources.Count;i++)simulation.MoveSource(i,anchors[i]);
-        RebuildTerrain();UpdatePools();RenderPools();
+        RebuildTerrain();
+        // Terrain displacement may move an unbonded whole blue cell. Publish
+        // the same position to its world object before the next Bind can move it back.
+        if(simulation.CohesiveBlue)
+        {
+            var attached=new HashSet<PrototypeFallingBlock>();
+            foreach(var flower in flowers)attached.UnionWith(flower.BondedBlue);
+            for(int i=0;i<sources.Count;i++)
+            {
+                var source=sources[i];
+                if(attached.Contains(source)||source.CurrentState.Lost)continue;
+                foreach(var cell in simulation.Cells)
+                    if(simulation.AmountFrom(cell,i)>.999f)
+                    {
+                        var state=source.CurrentState;state.Position=cell;state.Velocity=Vector2.zero;
+                        source.RestoreWorldPosition(state);break;
+                    }
+                source.SetWaterView(platformMode);
+            }
+        }
+        UpdatePools();RenderPools();
     }
     private void RebuildTerrain()
     {
@@ -346,7 +366,8 @@ public sealed class PrototypeWaterLevel : MonoBehaviour
         if(simulation!=null && flowers!=null){RebuildTerrain();UpdatePools();}
         RenderStones();
         RenderPools();
-        if(waterView!=null)waterView.SetActive(pools.Count>0);
+        // RenderPools owns visibility: bonded ribbons may have mesh geometry even
+        // when the pool list is empty.
         foreach(var preview in sourcePreviews) preview.gameObject.SetActive(false);
     }
     internal void SupportFloatingBox(BoxCollider2D shape, float lastCenterY, float fallGravity = 1f)
