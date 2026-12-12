@@ -45,7 +45,17 @@ public static class ValidateFanhuaMechanismLab
         if((bool)ft.GetMethod("TryPush").Invoke(flower,new object[]{new Vector2Int(-3,4),Vector2Int.up,(LayerMask)1,p.GetComponent<Collider>(),true}))throw new Exception("origin moved sideways");
         if((bool)ft.GetMethod("TryPush").Invoke(flower,new object[]{new Vector2Int(-4,5),Vector2Int.right,(LayerMask)1,p.GetComponent<Collider>(),true}))throw new Exception("whole flower translated");
         Reset(2);
-        foreach(int x in new[]{0,2})if(!(bool)ft.GetMethod("TryPush").Invoke(flower,new object[]{new Vector2Int(x,4),Vector2Int.up,(LayerMask)1,p.GetComponent<Collider>(),true}))throw new Exception("free strip push blocked");
+        foreach(int x in new[]{0,2})
+        {
+            var shapeState=ft.GetMethod("Capture").Invoke(flower,null);
+            var shifts=(IDictionary)shapeState.GetType().GetField("Offsets").GetValue(shapeState);
+            int shift=shifts.Contains(x)?(int)shifts[x]:0;
+            if(shift!=(x==0?0:1))throw new Exception("unexpected free plateau shift "+shift);
+            if(x==2&&(bool)ft.GetMethod("TryPush").Invoke(flower,new object[]{new Vector2Int(x,4),Vector2Int.up,(LayerMask)1,p.GetComponent<Collider>(),false}))throw new Exception("push through empty cell");
+            // The first push may move the free-side plateau. Contact its current edge.
+            if(!(bool)ft.GetMethod("TryPush").Invoke(flower,new object[]{new Vector2Int(x,4+shift),Vector2Int.up,(LayerMask)1,p.GetComponent<Collider>(),true}))
+                throw new Exception("free strip push blocked x="+x+" shift="+shift+" reason="+ft.GetProperty("LastEditFailure").GetValue(flower));
+        }
         var meshMap=(IDictionary)ft.GetField("spikeMeshes",flags).GetValue(flower);
         foreach(DictionaryEntry pair in meshMap)
         {
@@ -122,12 +132,27 @@ public static class ValidateFanhuaMechanismLab
         Mode(PlayerMode.Grid);
         if(!(bool)ft.GetMethod("TryPush").Invoke(flower,new object[]{new Vector2Int(2,4),Vector2Int.up,(LayerMask)1,p.GetComponent<Collider>(),true}))throw new Exception("wet flower cannot bend");
         foreach(var source in (IEnumerable)ft.GetProperty("BlueBlocks").GetValue(flower))if(!((PrototypeFallingBlock)source).CurrentState.Lost&&!((PrototypeFallingBlock)source).GetComponent<Collider>().enabled)throw new Exception("cohesive blue lost its frozen 2.5D collider");
+        var preExtend=ft.GetMethod("Capture").Invoke(flower,null);
+        var oldOrigins=(Vector2Int[])preExtend.GetType().GetField("BlueOrigins").GetValue(preExtend);
         ft.GetMethod("SetEnd").Invoke(flower,new object[]{new Vector2Int(3,5)});
+        var postExtend=ft.GetMethod("Capture").Invoke(flower,null);
+        var newOrigins=(Vector2Int[])postExtend.GetType().GetField("BlueOrigins").GetValue(postExtend);
+        foreach(var origin in oldOrigins)if(Array.IndexOf(newOrigins,origin)<0)throw new Exception("wet extension moved an existing blue origin");
         foreach(var source in (IEnumerable)ft.GetProperty("BlueBlocks").GetValue(flower))if(!((PrototypeFallingBlock)source).CurrentState.Water&&!((PrototypeFallingBlock)source).CurrentState.Lost)throw new Exception("water regenerated solid");
+        if(!(bool)ft.GetMethod("OccupiesBlueGridCell").Invoke(flower,new object[]{new Vector2Int(3,7)}))throw new Exception("wet extension has no contact");
         var wet=ft.GetMethod("Capture").Invoke(flower,null);ft.GetMethod("Restore").Invoke(flower,new[]{wet});
         Mode(PlayerMode.Platform);Tick();
         if(water.Simulation.SourceCount!=sourceCount||Mathf.Abs(volume-water.Simulation.TotalWater-water.Simulation.TotalSpent-water.Simulation.TotalLost)>.001f)throw new Exception("editing duplicated water");
         Reset(1);Mode(PlayerMode.Platform);Tick();
+        // Direct contact cools before gravity (e89a205). Separate the rows
+        // for the independent unsupported-red and detached-water assertions.
+        if(water.Simulation.TotalSpent<1 || water.Simulation.Capture().Stones.Count==0)throw new Exception("red above touching blue failed to cool");
+        Reset(1);
+        foreach(PrototypeFallingBlock block in (IEnumerable)ft.GetProperty("BlueBlocks").GetValue(flower))
+        {
+            var separated=block.CurrentState;separated.Position+=Vector2.down*2;block.RestoreWorldPosition(separated);
+        }
+        Mode(PlayerMode.Platform);Tick();
         var broken=ft.GetField("broken",flags).GetValue(flower);if((int)broken.GetType().GetProperty("Count").GetValue(broken)==0)throw new Exception("red above blue did not break");
         Mode(PlayerMode.Grid);
         var detached=(PrototypeFallingBlock)((IList)ft.GetProperty("BlueBlocks").GetValue(flower))[((IList)ft.GetProperty("BlueBlocks").GetValue(flower)).Count-1];
@@ -177,7 +202,21 @@ public static class ValidateFanhuaMechanismLab
         p.GetComponent<Rigidbody>().position=new Vector3(4,.7f,9);Physics.SyncTransforms();Walk(Vector3.left);
         if((Vector2Int)ft.GetProperty("EndCell").GetValue(flower)!=new Vector2Int(2,5))throw new Exception("long ramp blue cannot compress from right");
         CheckSharedSeam();Mode(PlayerMode.Platform);for(int frame=0;frame<8;frame++)Tick();Mode(PlayerMode.Grid);CheckSharedSeam();
-        Reset(3);Mode(PlayerMode.Platform);Tick();int stones=0;foreach(var cell in water.Simulation.StoneCells)stones++;
+        Reset(3);Mode(PlayerMode.Platform);Tick();
+        if(water.Simulation.TotalSpent!=0 || water.Simulation.Capture().Stones.Count!=0)throw new Exception("unsupported red consumed overhead water");
+        // Overhead blue alone cannot support fire. Supply a floor only in the lab simulation.
+        Reset(3);Mode(PlayerMode.Platform);
+        var solidsField=pt.GetField("platformSolids",flags);
+        var originalSolids=(BoxCollider[])solidsField.GetValue(p);
+        var floor=new GameObject("Temporary red support").AddComponent<BoxCollider>();
+        try
+        {
+            floor.transform.position=new Vector3(-.5f,.5f,4);floor.size=new Vector3(6,1,1);Physics.SyncTransforms();
+            var supported=new System.Collections.Generic.List<BoxCollider>(originalSolids){floor};
+            solidsField.SetValue(p,supported.ToArray());Tick();
+        }
+        finally{solidsField.SetValue(p,originalSolids);UnityEngine.Object.Destroy(floor.gameObject);}
+        int stones=0;foreach(var cell in water.Simulation.StoneCells)stones++;
         if(stones==0||Mathf.Abs(water.Simulation.TotalSpent-stones)>.001f)throw new Exception("two-to-one gray conversion failed");
         Debug.Log("FANHUA_MECHANISM_LAB_PASSED");EditorApplication.Exit(0);
     }catch(Exception error){Debug.LogException(error);EditorApplication.Exit(1);}}

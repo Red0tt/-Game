@@ -38,6 +38,15 @@ public static class GrayRuleChecks {
   displaced.SetSolids(new[]{new Vector2Int(0,3)});Require(displaced.Depth(new Vector2Int(0,3))==0&&Mathf.Abs(displaced.TotalWater-1)<.0001f,"paper edit displaces water without overlap or deletion");
   var blue=new Unit02WaterSimulation(new RectInt(-20,0,41,8),new[]{new Vector2Int(0,5)},true);blue.SetSolids(wide);
   for(int i=0;i<80;i++)blue.Step();Require(blue.Depth(new Vector2Int(0,2))==1&&blue.TotalWater==1&&blue.TotalLost==0,"cohesive blue falls whole and does not spread on open floor");
+  // Vertical physical support is distinct from horizontal ribbon links.
+  var stack=new Unit02WaterSimulation(new RectInt(-3,0,7,8),new[]{new Vector2Int(0,3),new Vector2Int(0,4),new Vector2Int(0,5)},true);
+  stack.SetSolids(new[]{new Vector2Int(0,2)});
+  for(int i=0;i<12;i++)stack.Step();
+  for(int y=3;y<=5;y++)Require(stack.Depth(new Vector2Int(0,y))==1,"supported vertical blue stack");
+  Require(stack.TotalWater==3&&stack.TotalLost==0,"stack conserves blue");
+  stack.SetSolids(new Vector2Int[0]);
+  stack.Step();
+  for(int y=2;y<=4;y++)Require(stack.Depth(new Vector2Int(0,y))==1,"unsupported vertical stack falls");
   var blueSaved=blue.Capture();blue.Restore(blueSaved);Require(blue.CohesiveBlue,"cohesive mode snapshot lost");
   var soft=new Unit02WaterSimulation(new RectInt(-3,0,9,8),new[]{new Vector2Int(0,5),new Vector2Int(1,5),new Vector2Int(2,5)},true);
   soft.SetSolids(new[]{new Vector2Int(0,4)});soft.SetCohesiveLinks(new[]{new Vector2Int(0,1),new Vector2Int(1,2)});

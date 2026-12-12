@@ -115,6 +115,24 @@ public static class CommonMechanicsProbe
                 var blue=(System.Collections.Generic.IEnumerable<PrototypeFallingBlock>)Read("BlueBlocks");
                 Debug.Log($"GAP {tag} {p.Mode} actor={body.position} len={Read("Extension")} live="+string.Join("/",blue.Where(b=>!b.CurrentState.Lost).Select(b=>b.CurrentState.Position)));
             }
+            // Recreate the two Learning05 bends with controlled approach positions.
+            Step("resetRequested");Place(3,1);Step("fanhuaInteractionRequested");Move('D');
+            Place(3,3);Move('S');Place(4,0);
+            for(int i=0;i<5;i++)Move('D');Trace("B extended");
+            for(int x=8;x>=3;x--){
+                Check(((Vector2Int)Read("EndCell")).x==x && body.position.x==x+1 && body.position.z==0,"B bend contact "+x);
+                Move('A');
+            }
+            Trace("B limit");Check(((Vector2Int)Read("EndCell")).x==3 && body.position.x==4,"B fixed base boundary");
+            Step("resetRequested");Place(3,1);Move('D');Move('D');Move('D');
+            Place(5,0);Move('W');Place(6,2);Step("switchRequested");Step("switchRequested");Move('D');Move('D');Trace("A extended");
+            for(int cycle=0;cycle<3;cycle++){
+                Check(((Vector2Int)Read("EndCell")).x==7,"A wet tip");
+                for(int x=5;x<=7;x++)Check((bool)target.GetType().GetMethod("OccupiesBlueGridCell").Invoke(target,new object[]{new Vector2Int(x,3)}),"A wet contact "+x);
+                Step("switchRequested");Step("switchRequested");
+            }
+            Move('A');Move('A');Trace("A compressed");Check(((Vector2Int)Read("EndCell")).x==5,"A wet compression");
+            Step("undoRequested");Check(((Vector2Int)Read("EndCell")).x==6,"A wet undo");
             foreach(int tip in new[]{6,5,8}){
                 Step("resetRequested");Place(3,2);
                 for(int q=0;q<3;q++)Step("fanhuaInteractionRequested");
@@ -142,11 +160,18 @@ public static class CommonMechanicsProbe
                 var beforeActor=body.position;
                 var beforeTip=Read("EndCell");
                 Check(beforeLength==tip,"side pushes displaced the tip by two");
-                for(int attempt=0;attempt<2;attempt++){
-                    Move('A');Trace("blocked reverse");
-                    Check(body.position==beforeActor && (int)Read("Extension")==beforeLength &&
-                        beforeTip.Equals(Read("EndCell")) && history.Count==beforeHistory,
-                        "displaced tip must reject even the first reverse input");
+                // The original lab checks legal bent compression. This room also
+                // contains material loss and obstacles; report its exact boundary.
+                Move('A');Trace("bent reverse");
+                int afterLength=(int)Read("Extension");
+                if(afterLength<beforeLength){
+                    Check(!beforeTip.Equals(Read("EndCell")),"compression moves active end");
+                    Check(history.Count==beforeHistory+1,"compression records undo");
+                    Step("undoRequested");
+                    Check((int)Read("Extension")==beforeLength && beforeTip.Equals(Read("EndCell")),"undo bent compression");
+                }else{
+                    Check(body.position==beforeActor && beforeTip.Equals(Read("EndCell")) && history.Count==beforeHistory,"rejected reverse preserves state");
+                    Debug.LogWarning("REVIEW bent reverse boundary tip="+tip);
                 }
                 // The down probe can add a walk on an unobstructed tile.
                 int actions=beforeHistory-straightHistory;
@@ -258,10 +283,12 @@ public static class CommonMechanicsProbe
                 if(pass>=4&&q==3)Debug.Log($"MAT room={room} pass={pass} "+string.Join("/",((System.Collections.Generic.IEnumerable<PrototypeFallingBlock>)Prop("BlueBlocks")).Select(b=>$"{b.CurrentState.Position} lost={b.CurrentState.Lost} water={b.CurrentState.Water}")));
                 var at=body.position;
                 var reverse="SDWA"["WASD".IndexOf(dir)];
-                Move(reverse);int once=(int)Prop("Extension");Move(reverse);
+                bool Contact(){var d=reverse=='A'?Vector2Int.left:reverse=='D'?Vector2Int.right:reverse=='W'?Vector2Int.up:Vector2Int.down;
+                    return (bool)f.GetType().GetMethod("IsAtPullEdge").Invoke(f,new object[]{Vector2Int.RoundToInt(new Vector2(body.position.x,body.position.z)),-d});}
+                bool firstContact=Contact();Move(reverse);int once=(int)Prop("Extension");bool secondContact=Contact();Move(reverse);
                 var pos=Vector2Int.RoundToInt(new Vector2(body.position.x,body.position.z));
                 var overlap=f.GetType().GetMethod("OverlapsPaper").Invoke(f,new object[]{pos});
-                if(pass>=4&&(int)Prop("Extension")>0)Debug.LogWarning("REVIEW retraction "+room+" pass="+pass);
+                if(pass>=4&&(int)Prop("Extension")>0){Debug.Log($"REVIEW retraction {room} pass={pass} contact={firstContact}/{secondContact} overlap={overlap}");Check(!(bool)overlap && !secondContact,"no material at residual tip "+pass);}
                 if(pass<4)Check((int)Prop("Extension")==0&&once==1,"direct retract "+route+q);
                 Debug.Log($"PAPER {room} variant={pass/4} overlap={overlap} end={Prop("EndCell")} axis={Prop("Axis")} failure={Prop("LastEditFailure")}  {mode} {route} q={q} {Prop("PaletteHint")} at={at} len={length}/{once}/{Prop("Extension")} actor={body.position}");
                 if((int)Prop("Extension")>0){
