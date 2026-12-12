@@ -239,22 +239,19 @@ internal sealed class PrototypeFanhua
 
                 if (apply)
                 {
-                    var folded = Capture();
                     RemoveRetractedBlue(default);
                     end = anchor;
                     expansionDirection = Vector2Int.zero;
                     offsets.Clear();
-                    if (folded.Released || blue.Exists(block => block.CurrentState.Water ||
-                            block.CurrentState.Lost || block.CurrentState.Gray))
+                    // A complete fold starts a fresh palette only when no live material remains.
+                    // Keep detached sources in world space without duplicating their water.
+                    released = blue.Exists(block => !block.CurrentState.Lost || block.CurrentState.Gray);
+                    if (!released)
                     {
-                        released = true;
-                        Build(true);
+                        cooledStrips.Clear();
+                        shatteredStrips.Clear();
                     }
-                    else
-                    {
-                        released = false;
-                        Build();
-                    }
+                    Build(released);
                     SetMode(false);
                 }
                 return true;
@@ -701,7 +698,7 @@ internal sealed class PrototypeFanhua
         if(Axis!=0)return;
         paletteMode=(paletteMode+1)%4;
         alternatePalette=paletteMode==1;
-        Build();
+        Build(released);
         SetMode(false);
     }
 
@@ -1059,6 +1056,8 @@ internal sealed class PrototypeFanhua
             foreach(var obj in objects)
             {
                 if(obj.GetComponent<MeshFilter>()==null||ribbonViews.Contains(obj))continue;
+                // A partial red band has no continuous mesh. Keep the surviving tiles visible.
+                if(!platformMode && red.Contains(obj) && (filled.Count>0 || broken.Count>0))continue;
                 if(!platformMode || (yellowRibbonProjections.Count>0 && !red.Contains(obj) && !blue.Exists(b=>b.gameObject==obj)))obj.GetComponent<Renderer>().enabled=false;
             }
     }

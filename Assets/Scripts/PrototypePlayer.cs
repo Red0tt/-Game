@@ -1249,6 +1249,14 @@ public sealed partial class PrototypePlayer : MonoBehaviour
         Gizmos.DrawWireCube(center, new Vector3(2f, 1f, 2f));
     }
 
+    private PrototypeFanhua HudFlower()
+    {
+        if (flowers.Length < 2 || body == null) return fanhua;
+        var cell = Vector2Int.RoundToInt(new Vector2(body.position.x, body.position.z));
+        int index = FindFanhuaInteractionTarget(cell);
+        return index >= 0 ? flowers[index] : fanhua;
+    }
+
     private int FindFanhuaInteractionTarget(Vector2Int cell)
     {
         if (pullFlower >= 0 && flowers[pullFlower].Axis != 0)
@@ -1302,7 +1310,10 @@ public sealed partial class PrototypePlayer : MonoBehaviour
             {
                 DrawControlHints();
                 if(fanhua!=null && Mode==PlayerMode.Grid)
-                    GUI.Label(new Rect(225,12,720,30),$"翻花 {fanhua.Extension}/10 · {fanhua.PaletteHint} · 贴边方向键推拉",controlAction);
+                {
+                    var shown = HudFlower();
+                    GUI.Label(new Rect(225,12,720,30),$"翻花 {shown.Extension}/10 · {shown.PaletteHint} · 贴边方向键推拉",controlAction);
+                }
                 if (body != null)
                     DrawTutorial(Screen.width / scale, Screen.height / scale);
             }
