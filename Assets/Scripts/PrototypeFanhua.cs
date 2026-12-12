@@ -207,10 +207,25 @@ internal sealed class PrototypeFanhua
         return distance;
     }
 
+    // Only a straight strip with its live blue material in place can retract.
+    private bool IsDisplaced()
+    {
+        foreach (int offset in offsets.Values)
+            if (offset != 0) return true;
+        foreach (var block in blue)
+        {
+            var state = block.CurrentState;
+            if (!state.Lost && !state.Gray &&
+                Vector2.Distance(state.Position, blueOrigins[block]) > .01f) return true;
+        }
+        return false;
+    }
+
     public bool TryPush(Vector2Int player,Vector2Int step,LayerMask solids,Collider actor,bool apply)
     {
         LastEditMovesActor=true;LastEditFailure=null;
         if(platformMode)return false;
+        if (Axis != 0 && step == -expansionDirection && IsDisplaced()) return false;
         if(TryBendDetachedBlue(player,step,solids,actor,apply,out bool blueContact))return true;
         if(blueContact)return false;
         if(!Contains(player+step,end)&&!OccupiesBlueGridCell(player+step))return false;
