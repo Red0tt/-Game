@@ -17,11 +17,12 @@ public static class ValidateLearningFiveCollision
         var p=UnityEngine.Object.FindObjectOfType<PrototypePlayer>();var capsule=p.GetComponent<CapsuleCollider>();var visible=p.GetComponent<Renderer>().bounds;
         Debug.Log($"COLLISION_BEFORE visual={visible} capsule={capsule.bounds}");
         var layout=p.GetComponentInParent<FanhuaLevelLayout>();layout.CollectSceneMaterials(out var walls,out var blue);
-        SessionState.SetInt("CollisionAuthoredWallCount",walls.Length);SessionState.SetInt("CollisionAuthoredBlueCount",blue.Length);
+        SessionState.SetString("AuthoredBounds",Geometry(walls));SessionState.SetInt("CollisionAuthoredWallCount",walls.Length);SessionState.SetInt("CollisionAuthoredBlueCount",blue.Length);
         var registered=(BoxCollider[])typeof(PrototypePlayer).GetField("platformSolids",Flags).GetValue(p);
         Debug.Log("COLLISION_UNREGISTERED "+string.Join("; ",walls.Where(w=>!registered.Contains(w)).Select(w=>w.name+" "+w.transform.position)));
         SessionState.SetBool("LearningFiveCollision",true);EditorApplication.isPlaying=true;
     }
+    static string Geometry(BoxCollider[] walls)=>string.Join("|",walls.Select(w=>w.transform.position.ToString("F4")+w.size.ToString("F4")+w.center.ToString("F4")).OrderBy(x=>x));
     static void OnPlay(PlayModeStateChange state){if(state==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("LearningFiveCollision",false))EditorApplication.delayCall+=Test;}
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);Debug.Log("COLLISION_PASS "+message);}
     static void Test()
@@ -36,7 +37,7 @@ public static class ValidateLearningFiveCollision
             var capsule=p.GetComponent<CapsuleCollider>();var visible=p.GetComponent<Renderer>().bounds;
             Check(Vector3.Distance(visible.min,capsule.bounds.min)<.002f&&Vector3.Distance(visible.max,capsule.bounds.max)<.002f,"visible capsule exactly matches collision bounds; feet stay on floor");
             var layout=p.GetComponentInParent<FanhuaLevelLayout>();layout.CollectSceneMaterials(out var walls,out var blue);
-            var registered=(BoxCollider[])Get("platformSolids");Check(registered.Length==SessionState.GetInt("CollisionAuthoredWallCount",0)&&walls.Where(w=>w.name.StartsWith("Yellow wall")).All(registered.Contains),"all hand-placed walls registered without rebuilding map");
+            var registered=(BoxCollider[])Get("platformSolids");Check(registered.Length==SessionState.GetInt("CollisionAuthoredWallCount",0)&&walls.Where(w=>w.name.StartsWith("Yellow wall")).All(registered.Contains)&&Geometry(registered)==SessionState.GetString("AuthoredBounds",""),"all hand-placed walls registered without rebuilding map");
             Check(((PrototypeFallingBlock[])Get("fallingBlocks")).Length==SessionState.GetInt("CollisionAuthoredBlueCount",0),"all manually placed blue sources registered");
             var projection=(CapsuleCollider2D)Get("platformShape");Check(Mathf.Abs(projection.size.x-visible.size.x)<.002f&&Mathf.Abs(projection.size.y-visible.size.z)<.002f,"2D capsule uses the same visible footprint");
             var physicsMode=Physics2D.simulationMode;var physics3D=Physics.simulationMode;Physics.simulationMode=SimulationMode.Script;Physics2D.simulationMode=SimulationMode2D.Script;Call("SetMode",PlayerMode.Platform);Physics2D.SyncTransforms();
@@ -47,11 +48,11 @@ public static class ValidateLearningFiveCollision
                 Check(Mathf.Abs(a.center.x-b.center.x)<.001f&&Mathf.Abs(a.center.z-b.center.y)<.001f&&Mathf.Abs(a.size.x-b.size.x)<.001f&&Mathf.Abs(a.size.z-b.size.y)<.001f,"2D wall aligns with scene: "+registered[i].name);
             }
             var rb=(Rigidbody2D)Get("platformBody");var shape=(CapsuleCollider2D)Get("platformShape");
-            var copied=registered.First(w=>w.name=="Yellow wall 12,5 (1)");var wall=copied.bounds;
+            var copied=registered.Single(w=>w.enabled && w.bounds.Contains(new Vector3(15,w.bounds.center.y,3)));var wall=copied.bounds;
             rb.position=new Vector2(wall.min.x-shape.size.x*.5f-.2f,wall.center.z);rb.gravityScale=0;Physics2D.SyncTransforms();
             for(int i=0;i<40;i++){rb.velocity=Vector2.right*4;Physics2D.Simulate(.02f);}
-            Check(rb.position.x+shape.size.x*.5f<=wall.min.x+.012f,"real 2D movement cannot penetrate the duplicated wall");
-            Call("CopyPlatformPosition");Physics.Simulate(.02f);Physics.SyncTransforms();Check(p.GetComponent<Renderer>().bounds.max.x<=wall.min.x+.012f,"visible player also stays outside copied wall");
+            Check(shape.IsTouching(projected[Array.IndexOf(registered,copied)]) && rb.position.x+shape.size.x*.5f<=wall.min.x+.012f,"real 2D movement cannot penetrate the registered wall");
+            Call("CopyPlatformPosition");Physics.Simulate(.02f);Physics.SyncTransforms();Check(p.GetComponent<Renderer>().bounds.max.x<=wall.min.x+.012f,"visible player also stays outside registered wall");
             // The edited spawn has a yellow bank directly below it in 2D.
             rb.position=new Vector2(14,4);rb.velocity=Vector2.zero;rb.gravityScale=3;Physics2D.SyncTransforms();
             for(int i=0;i<100;i++)Physics2D.Simulate(.02f);

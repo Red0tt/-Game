@@ -41,10 +41,15 @@ public static class GrayRuleChecks {
   var blueSaved=blue.Capture();blue.Restore(blueSaved);Require(blue.CohesiveBlue,"cohesive mode snapshot lost");
   var soft=new Unit02WaterSimulation(new RectInt(-3,0,9,8),new[]{new Vector2Int(0,5),new Vector2Int(1,5),new Vector2Int(2,5)},true);
   soft.SetSolids(new[]{new Vector2Int(0,4)});soft.SetCohesiveLinks(new[]{new Vector2Int(0,1),new Vector2Int(1,2)});
-  for(int i=0;i<20;i++)soft.Step();var points=new Vector2Int[3];
-  foreach(var cell in soft.Cells)for(int i=0;i<3;i++)if(soft.AmountFrom(cell,i)>.5f)points[i]=cell;
-  for(int i=1;i<3;i++)Require(Mathf.Abs(points[i].x-points[i-1].x)<=1&&Mathf.Abs(points[i].y-points[i-1].y)<=1,"soft blue chain separated while falling");
-  Require(points[2].y<points[0].y&&soft.TotalWater==3,"soft blue did not sag without losing material");
+  // Links alone cannot suspend an unsupported neighbour.
+  for(int tick=1;tick<=20;tick++){
+   soft.Step();
+   Require(soft.AmountFrom(new Vector2Int(0,5),0)==1,"supported end moved");
+   Require(soft.TotalWater+soft.TotalLost==3,"unaccounted blue loss");
+   if(tick<=5)for(int i=1;i<=2;i++)
+    Require(soft.AmountFrom(new Vector2Int(i,5-tick),i)==1,"linked free ends must fall together without spreading");
+  }
+  Require(soft.TotalWater==1&&soft.TotalLost==2,"only unsupported ends leave the grid");
   typeof(ValidateWaterLevel).GetMethod("SolverTests",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).Invoke(null,null);
   Debug.Log("GRAY_RULE_CHECKS_PASSED");
  }
